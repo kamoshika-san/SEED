@@ -1,0 +1,187 @@
+{
+  "encoding": "o200k_base",
+  "meter": "message_text_only",
+  "formal_gate": "unmeasured",
+  "totals": {
+    "python": {
+      "trials": 6,
+      "passed": 6,
+      "first_passed": 6,
+      "visible_tokens": 1403,
+      "input_tokens": 1224,
+      "output_tokens": 179,
+      "submitted": 6,
+      "regressions": 0,
+      "visible_tokens_per_pass": 233.83
+    },
+    "seed": {
+      "trials": 6,
+      "passed": 6,
+      "first_passed": 6,
+      "visible_tokens": 1566,
+      "input_tokens": 1404,
+      "output_tokens": 162,
+      "submitted": 6,
+      "regressions": 0,
+      "visible_tokens_per_pass": 261.0
+    }
+  },
+  "trials": [
+    {
+      "task": "packs",
+      "arm": "python",
+      "repeat": 1,
+      "statuses": [
+        "pass"
+      ],
+      "mode": "code",
+      "new_passed": 80,
+      "old_passed": 80,
+      "tokens_in": 200,
+      "tokens_out": 34
+    },
+    {
+      "task": "packs",
+      "arm": "seed",
+      "repeat": 1,
+      "statuses": [
+        "pass"
+      ],
+      "mode": "code",
+      "new_passed": 80,
+      "old_passed": 80,
+      "tokens_in": 230,
+      "tokens_out": 43
+    },
+    {
+      "task": "freight",
+      "arm": "python",
+      "repeat": 1,
+      "statuses": [
+        "pass"
+      ],
+      "mode": "code",
+      "new_passed": 80,
+      "old_passed": 80,
+      "tokens_in": 199,
+      "tokens_out": 29
+    },
+    {
+      "task": "freight",
+      "arm": "seed",
+      "repeat": 1,
+      "statuses": [
+        "pass"
+      ],
+      "mode": "use",
+      "new_passed": 80,
+      "old_passed": 80,
+      "tokens_in": 229,
+      "tokens_out": 11
+    },
+    {
+      "task": "refund",
+      "arm": "python",
+      "repeat": 1,
+      "statuses": [
+        "pass"
+      ],
+      "mode": "code",
+      "new_passed": 80,
+      "old_passed": 80,
+      "tokens_in": 213,
+      "tokens_out": 27
+    },
+    {
+      "task": "refund",
+      "arm": "seed",
+      "repeat": 1,
+      "statuses": [
+        "pass"
+      ],
+      "mode": "code",
+      "new_passed": 80,
+      "old_passed": 80,
+      "tokens_in": 243,
+      "tokens_out": 25
+    },
+    {
+      "task": "packs",
+      "arm": "python",
+      "repeat": 2,
+      "statuses": [
+        "pass"
+      ],
+      "mode": "code",
+      "new_passed": 80,
+      "old_passed": 80,
+      "tokens_in": 200,
+      "tokens_out": 34
+    },
+    {
+      "task": "packs",
+      "arm": "seed",
+      "repeat": 2,
+      "statuses": [
+        "pass"
+      ],
+      "mode": "code",
+      "new_passed": 80,
+      "old_passed": 80,
+      "tokens_in": 230,
+      "tokens_out": 43
+    },
+    {
+      "task": "freight",
+      "arm": "python",
+      "repeat": 2,
+      "statuses": [
+        "pass"
+      ],
+      "mode": "code",
+      "new_passed": 80,
+      "old_passed": 80,
+      "tokens_in": 199,
+      "tokens_out": 28
+    },
+    {
+      "task": "freight",
+      "arm": "seed",
+      "repeat": 2,
+      "statuses": [
+        "pass"
+      ],
+      "mode": "code",
+      "new_passed": 80,
+      "old_passed": 80,
+      "tokens_in": 229,
+      "tokens_out": 25
+    },
+    {
+      "task": "refund",
+      "arm": "python",
+      "repeat": 2,
+      "statuses": [
+        "pass"
+      ],
+      "mode": "code",
+      "new_passed": 80,
+      "old_passed": 80,
+      "tokens_in": 213,
+      "tokens_out": 27
+    },
+    {
+      "task": "refund",
+      "arm": "seed",
+      "repeat": 2,
+      "statuses": [
+        "pass"
+      ],
+      "mode": "use",
+      "new_passed": 80,
+      "old_passed": 80,
+      "tokens_in": 243,
+      "tokens_out": 15
+    }
+  ]
+}
