@@ -23,6 +23,19 @@ python library.py --db job.db run pack_count 31 10
 
 AIの短い返答を別のJSONファイルに置く場合は `--instruction` を使う。たとえば `python workflow.py examples/pack-job.json --db job.db --brief --instruction examples/pack-instruction.json`。指示は use、repair、または use と select だけを含められる。ジョブ本体で指定した検証例・登録名は変更できない。指示ファイルを使うと、対象の演算を限定して合成時の重複候補を減らす。従来のジョブで同じ動作を有効にする場合は `"canonical_mul": true` を指定する。
 
+### 大きなライブラリで、型を手掛かりに絞る
+
+```sh
+python library.py --db typed.db add materials.seed bags
+python library.py --db typed.db add materials.seed cost
+python library.py --db typed.db add materials.seed tax
+python workflow.py examples/typed-materials-job.json --db typed.db
+```
+
+`types` は inputs（引数の業務型）、output（結果の業務型）、functions（固定版の参照→ `[[引数の型...], "戻り値の型"]`）を指定する。型は明示したラベルの完全一致。例えば「個数」「袋数」「金額」は実行時に整数でも、探索では別の型として扱える。型の一致だけで計算の正しさを保証せず、今までと同じく独立チェックと承認を要求する。型の指定はこのジョブの探索制約で、保存先の関数に型宣言を書き加えない。
+
+未記載の命令は型付き探索に含めない。版番号か内容IDを指定し、カタログ最大2,000件、ジョブ全体64 KiB、プランニング最大100,000組、従来と同じく最大8引数・5呼び出し。上限に達した場合は登録しない。[1,000命令の計測と失敗例](research/05/README.md)を参照。
+
 [レーザー加工見積もりの実例](examples/quote/README.md) · [開発計画と残る検証](ROADMAP.md)
 
 ## 入出力例から税込材料費の関数を作る

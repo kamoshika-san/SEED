@@ -11,6 +11,7 @@ from library import Library, digest, encode
 from repair import repair
 from seed import BUILTINS, run
 from synthesis import synth
+from type_scope import ScopeLimit, checked_catalog, plan_scope
 
 SCHEMA = 'seed-job-1'
 ID = re.compile(r'sha256:[0-9a-f]{64}\Z')
@@ -20,7 +21,7 @@ MAX_REQUEST = 65536
 
 
 def _read_job(data):
-    keys = {'schema', 'name', 'examples', 'checks', 'use', 'repair', 'limits', 'select', 'canonical_mul'}
+    keys = {'schema', 'name', 'examples', 'checks', 'use', 'repair', 'limits', 'select', 'canonical_mul', 'types'}
     if not isinstance(data, dict) or set(data) - keys or data.get('schema') != SCHEMA:
         raise ValueError('expected a seed-job-1 object with known fields')
     name = data.get('name')
@@ -33,6 +34,7 @@ def _read_job(data):
     m, checks = validate(data['checks'])
     if n != m or n > 8 or {key(a) for a, _ in cases} & {key(a) for a, _ in checks}:
         raise ValueError('checks need different inputs of the same arity (at most eight)')
+    typed = checked_catalog(data['types'],n) if 'types' in data else None
     refs = data.get('use')
     if refs is not None:
         if (not isinstance(refs, list) or len(refs) > 32
@@ -56,12 +58,12 @@ def _read_job(data):
         if type(val) is not int or not low <= val <= high:
             raise ValueError(f'{limit} must be {low}–{high}')
         options[limit] = val
-    return name, cases, checks, refs, fix, select, options
+    return name, cases, checks, refs, fix, select, options, typed
 
 
 def develop(lib, data, approval=None):
     """Evaluate examples, then distinct checks; write only on exact approval."""
-    name, cases, checks, refs, fix, select, limits = _read_job(data)
+    name, cases, checks, refs, fix, select, limits, typed = _read_job(data)
     if approval is not None and (not isinstance(approval, str) or not ID.fullmatch(approval)):
         raise ValueError('approval requires the full plan id')
     report = dict(ok=True, schema='seed-result-1', name=name, trace=[])
@@ -75,10 +77,25 @@ def develop(lib, data, approval=None):
 
     with lib.db:
         lib.db.execute('BEGIN IMMEDIATE' if approval else 'BEGIN')
-        if refs is None:
+        if typed is not None:
+            inputs, target, declared = typed
+            if refs is None:
+                refs = sorted(declared)
+            if set(refs)-set(declared) or (fix is not None and declared.get(fix)!=(inputs,target)):
+                raise ValueError('use/repair needs matching pinned types')
+            entries=lib.history('')
+            known={f"{v['name']}@{v['version']}" for v in entries} | {v['id'] for v in entries}
+            if set(refs)-known or (fix is not None and fix not in known):
+                raise ValueError('unknown version or content id in types catalog')
+            typed=(inputs,target,{ref:declared[ref] for ref in refs})
+            find_refs=[ref for ref in refs if declared[ref]==(inputs,target)]
+            record('types','selected',catalog=len(declared),scope=len(refs),direct=len(find_refs))
+        elif refs is None:
             refs = sorted({item['name'] for item in lib.history('')})
             if len(refs) > 32:
                 return stop('need_scope', reason='set use to at most 32 references')
+        if typed is None:
+            find_refs=refs
         if fix is not None:
             captured = []
             out = repair(lib, fix, data['examples'], limit=limits['edits'],
@@ -92,12 +109,14 @@ def develop(lib, data, approval=None):
                 return stop(out['status'])
 
         if candidate is None:
-            out = find(lib, data['examples'], refs=refs, budget=limits['steps'])
+            out = find(lib, data['examples'], refs=find_refs, budget=limits['steps'])
             matches = out['matches']
             hard = [err for err in out['errors']
                     if err['error'] != 'ZeroDivisionError' or err['case'] is None]
+            skipped=out['stats']['skipped_domain']
+            extra={'skipped_domain':skipped} if skipped else {}
             record('find', 'incomplete' if hard else 'done',
-                   candidates=matches, errors=out['errors'])
+                   candidates=matches, errors=out['errors'], **extra)
             if hard:
                 return stop('incomplete')
             if select is not None and matches:
@@ -111,10 +130,18 @@ def develop(lib, data, approval=None):
 
         if candidate is None:
             captured = []
+            if typed is not None:
+                try:
+                    available, inspected=plan_scope(typed,limits['calls'])
+                except ScopeLimit as exc:
+                    return stop('incomplete',reason=str(exc))
+                record('type_plan','done',functions=len(available),examined=inspected)
+                refs=list(available)
+                typed=(typed[0],typed[1],available)
             out = synth(lib, data['examples'], refs=refs, depth=limits['calls'],
                         limit=limits['search'], budget=limits['steps'],
                         select=select, capture=captured,
-                        canonical_mul=data.get('canonical_mul',False))
+                        canonical_mul=data.get('canonical_mul',False), typed=typed)
             stats = {k:out[k] for k in ('enumerated','deduplicated') if k in out}
             record('synth', out['status'], tried=out['tried'], candidates=out['candidates'], **stats)
             if out['status'] == 'no_match':
@@ -134,9 +161,12 @@ def develop(lib, data, approval=None):
                                                or out['error'] == 'RecursionError')
                 return stop('incomplete' if limited else 'rejected')
         record('check', 'passed', count=len(checks))
-        plan = digest(dict(protocol=SCHEMA, name=name, candidate=ident,
-                           examples=sorted((key(a), e) for a, e in cases),
-                           checks=sorted((key(a), e) for a, e in checks)))
+        approval_record=dict(protocol=SCHEMA, name=name, candidate=ident,
+                             examples=sorted((key(a), e) for a, e in cases),
+                             checks=sorted((key(a), e) for a, e in checks))
+        if typed is not None:
+            approval_record['types']=data['types']
+        plan=digest(approval_record)
         extra = dict(candidate=ident, plan=plan)
         if approval is None:
             return stop('candidate', **extra)

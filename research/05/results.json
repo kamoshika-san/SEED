@@ -1,0 +1,87 @@
+{
+  "mixed": [
+    {
+      "catalog_size": 10,
+      "same_nominal_decoys": 5,
+      "job_bytes": 689,
+      "typed": {
+        "tried": 18,
+        "enumerated": 30,
+        "status": "candidate",
+        "selected_functions": 8,
+        "type_plans": 18,
+        "hidden_passed": 160,
+        "hidden_total": 160
+      },
+      "untyped": {
+        "status": "incomplete",
+        "tried": 19808,
+        "enumerated": 20000
+      }
+    },
+    {
+      "catalog_size": 100,
+      "same_nominal_decoys": 12,
+      "job_bytes": 3985,
+      "typed": {
+        "tried": 125,
+        "enumerated": 155,
+        "status": "candidate",
+        "selected_functions": 15,
+        "type_plans": 35,
+        "hidden_passed": 160,
+        "hidden_total": 160
+      },
+      "untyped": {
+        "status": "incomplete",
+        "tried": 18926,
+        "enumerated": 20000
+      }
+    },
+    {
+      "catalog_size": 1000,
+      "same_nominal_decoys": 12,
+      "job_bytes": 36835,
+      "typed": {
+        "tried": 125,
+        "enumerated": 155,
+        "status": "candidate",
+        "selected_functions": 15,
+        "type_plans": 35,
+        "hidden_passed": 160,
+        "hidden_total": 160
+      },
+      "untyped": {
+        "status": "incomplete",
+        "tried": 19997,
+        "enumerated": 20000
+      }
+    }
+  ],
+  "same_nominal_only": [
+    {
+      "catalog_size": 100,
+      "same_nominal_decoys": 97,
+      "job_bytes": 4264,
+      "typed": {
+        "tried": 18844,
+        "enumerated": 20000,
+        "status": "incomplete",
+        "selected_functions": 100,
+        "type_plans": 232
+      }
+    },
+    {
+      "catalog_size": 1000,
+      "same_nominal_decoys": 997,
+      "job_bytes": 39964,
+      "typed": {
+        "tried": 0,
+        "enumerated": 20000,
+        "status": "incomplete",
+        "selected_functions": 1000,
+        "type_plans": 2332
+      }
+    }
+  ]
+}
