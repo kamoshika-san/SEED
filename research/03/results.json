@@ -1,0 +1,200 @@
+{
+  "protocol": "seed-blind-pilot-1",
+  "encoding": "o200k_base",
+  "totals": {
+    "python": {
+      "trials": 6,
+      "passed": 6,
+      "first_passed": 6,
+      "turns": 6,
+      "input_tokens": 848,
+      "output_tokens": 89,
+      "visible_tokens": 937,
+      "visible_tokens_per_pass": 156.17
+    },
+    "seed": {
+      "trials": 6,
+      "passed": 6,
+      "first_passed": 3,
+      "turns": 10,
+      "input_tokens": 1229,
+      "output_tokens": 76,
+      "visible_tokens": 1305,
+      "visible_tokens_per_pass": 217.5
+    }
+  },
+  "trials": [
+    {
+      "task": "lookup",
+      "arm": "python",
+      "repeat": 1,
+      "turns": 1,
+      "statuses": [
+        "candidate"
+      ],
+      "hidden_passes": 80,
+      "hidden_total": 80,
+      "first_pass": true,
+      "tokens_in": 139,
+      "tokens_out": 11
+    },
+    {
+      "task": "lookup",
+      "arm": "seed",
+      "repeat": 1,
+      "turns": 1,
+      "statuses": [
+        "candidate"
+      ],
+      "hidden_passes": 80,
+      "hidden_total": 80,
+      "first_pass": true,
+      "tokens_in": 175,
+      "tokens_out": 7
+    },
+    {
+      "task": "repair",
+      "arm": "python",
+      "repeat": 1,
+      "turns": 1,
+      "statuses": [
+        "candidate"
+      ],
+      "hidden_passes": 80,
+      "hidden_total": 80,
+      "first_pass": true,
+      "tokens_in": 119,
+      "tokens_out": 13
+    },
+    {
+      "task": "repair",
+      "arm": "seed",
+      "repeat": 1,
+      "turns": 1,
+      "statuses": [
+        "candidate"
+      ],
+      "hidden_passes": 80,
+      "hidden_total": 80,
+      "first_pass": true,
+      "tokens_in": 141,
+      "tokens_out": 5
+    },
+    {
+      "task": "compose",
+      "arm": "python",
+      "repeat": 1,
+      "turns": 1,
+      "statuses": [
+        "candidate"
+      ],
+      "hidden_passes": 80,
+      "hidden_total": 80,
+      "first_pass": true,
+      "tokens_in": 166,
+      "tokens_out": 20
+    },
+    {
+      "task": "compose",
+      "arm": "seed",
+      "repeat": 1,
+      "turns": 2,
+      "statuses": [
+        "ambiguous",
+        "candidate"
+      ],
+      "hidden_passes": 80,
+      "hidden_total": 80,
+      "first_pass": false,
+      "tokens_in": 270,
+      "tokens_out": 15
+    },
+    {
+      "task": "lookup",
+      "arm": "python",
+      "repeat": 2,
+      "turns": 1,
+      "statuses": [
+        "candidate"
+      ],
+      "hidden_passes": 80,
+      "hidden_total": 80,
+      "first_pass": true,
+      "tokens_in": 139,
+      "tokens_out": 10
+    },
+    {
+      "task": "lookup",
+      "arm": "seed",
+      "repeat": 2,
+      "turns": 1,
+      "statuses": [
+        "candidate"
+      ],
+      "hidden_passes": 80,
+      "hidden_total": 80,
+      "first_pass": true,
+      "tokens_in": 175,
+      "tokens_out": 7
+    },
+    {
+      "task": "repair",
+      "arm": "python",
+      "repeat": 2,
+      "turns": 1,
+      "statuses": [
+        "candidate"
+      ],
+      "hidden_passes": 80,
+      "hidden_total": 80,
+      "first_pass": true,
+      "tokens_in": 119,
+      "tokens_out": 18
+    },
+    {
+      "task": "repair",
+      "arm": "seed",
+      "repeat": 2,
+      "turns": 2,
+      "statuses": [
+        "unresolved",
+        "candidate"
+      ],
+      "hidden_passes": 80,
+      "hidden_total": 80,
+      "first_pass": false,
+      "tokens_in": 167,
+      "tokens_out": 10
+    },
+    {
+      "task": "compose",
+      "arm": "python",
+      "repeat": 2,
+      "turns": 1,
+      "statuses": [
+        "candidate"
+      ],
+      "hidden_passes": 80,
+      "hidden_total": 80,
+      "first_pass": true,
+      "tokens_in": 166,
+      "tokens_out": 17
+    },
+    {
+      "task": "compose",
+      "arm": "seed",
+      "repeat": 2,
+      "turns": 3,
+      "statuses": [
+        "invalid_json",
+        "ambiguous",
+        "candidate"
+      ],
+      "hidden_passes": 80,
+      "hidden_total": 80,
+      "first_pass": false,
+      "tokens_in": 301,
+      "tokens_out": 32
+    }
+  ]
+}
