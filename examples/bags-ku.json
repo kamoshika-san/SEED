@@ -1,0 +1,10 @@
+{
+  "schema": "seed-ku-1",
+  "name": "packs",
+  "implementation": "bags@1",
+  "meaning": "必要な個数を満たす最小の袋数",
+  "scope": "レーザー加工見積もり・同一素材の袋買い",
+  "contract": "必要個数は0以上、袋の入数は1以上。端数は袋単位で切り上げる。",
+  "provenance": "materials.seed / bags",
+  "tests": [[[0,10],0], [[10,10],1], [[11,10],2]]
+}
