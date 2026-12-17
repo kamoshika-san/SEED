@@ -109,8 +109,18 @@ def main():
         if cmd=='list': s.add_argument('term',nargs='?',default='')
         if cmd in ('import','export'): s.add_argument('bundle')
         if cmd=='import': s.add_argument('alias')
+    s=sub.add_parser('find',help='match functions against JSON input/output examples')
+    sources=s.add_mutually_exclusive_group(required=True)
+    sources.add_argument('--cases',help='JSON array of [arguments, output] pairs')
+    sources.add_argument('--file',type=Path,help='UTF-8 JSON examples')
+    s.add_argument('--history',action='store_true',help='include previous versions')
+    s.add_argument('--budget',type=int,default=100000,help='node limit per example per object')
     a=p.parse_args()
     lib=Library(a.db)
+    if a.cmd=='find':
+        from discovery import find
+        data=a.file.read_text(encoding='utf8') if a.file else a.cases
+        return find(lib,json.loads(data),history=a.history,budget=a.budget)
     if a.cmd=='list': return {'versions':lib.history(a.term)}
     if a.cmd=='export':
         obj=lib.get(a.ref)

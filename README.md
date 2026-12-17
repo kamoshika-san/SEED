@@ -1,5 +1,27 @@
-# SEED 0.2.0 ｜個人用命令ライブラリ
+# SEED 0.3.0 ｜入出力例による命令検索
 Python 3.12で確認。追加パッケージ不要。展開先で実行する。下記は新規の lab.db を使う。--db を省くと ~/.seed/library.db がプロジェクトを横断する個人用データベースになる。全コマンドはJSONで応答する。
+
+## 名前を知らない命令を探す
+
+新しい search.db で次の例を試せる。packs.json に「21個を10個ずつなら3袋、30個なら3袋、31個なら4袋」という入出力例を収録した。
+
+    python library.py --db search.db add demo.seed packs
+    python library.py --db search.db add demo.seed prime
+    python library.py --db search.db find --file packs.json
+
+検索結果の matches に含まれる refs の packs@1 または id の完全な値を --use に渡す。次は登録されていない別の入力で、4袋×500円の2000円を確認する例。
+
+    python library.py --db search.db exec order.seed order 37 --use boxes=packs@1
+
+インラインの例（bash）でも検索できる。
+
+    python library.py --db search.db find --cases '[[[21,10],3],[[30,10],3],[[31,10],4]]'
+
+- 形式は [引数の配列, 期待値] の配列。整数、真偽値、リストを区別する。引数がリスト1個の例は [[[[1,2,3]],6]]。入力が同じで期待値が違う例は拒否する。
+- 通常は各名の最新版を対象にする。--history で旧版も検索する。同一IDの別名は1候補にまとめる。別DBに移すときは版番号が異なる場合があるのでIDを使う。
+- 引数の個数を確認し、不一致になった時点でその候補を除外する。候補の実行エラーは errors に記録し、残りの探索を続ける。case は重複を除いた例の0始まりの番号。complete が false のときは未判定の候補がある。ok は検索要求自体の成否。
+- 全例に一致した候補をすべて返す。例だけでは一般的な正しさを保証できない。自動で採用、登録、更新することはない。
+- ローカルの信頼できる命令に限る。全件走査で、--budget は1候補の1例ごとの実行ノード数（既定100000）。総時間・メモリの上限はない。大量の命令に対する性能は未測定。
 
 ## 登録から再利用まで
     python library.py --db lab.db add demo.seed packs
@@ -33,7 +55,7 @@ SQLiteに命令本体と名前別の版履歴を分離して保存。seed-cfg-1 
 
 ## 回帰テスト
     python test.py
-    python test_library.py
+    python -m unittest test_library test_find
 
 後者は一時DBを作り、独立プロセスで再利用、版固定、循環呼び出し、重複、移植、不整合の検出などを確認する。
 
@@ -41,4 +63,4 @@ SQLiteに命令本体と名前別の版履歴を分離して保存。seed-cfg-1 
 
 main で開発し、リリース時に vX.Y.Z タグを付ける。v0.1.0 と v0.2.0 は配布済みZIPの内容から履歴を復元した。個人用DBは管理対象外。試作時の比較実験は [research/01](research/01/README.md) に収録した。実験に限り tiktoken が必要。
 
-次の v0.3 では、名前が未知の命令を入出力例から検索する。候補が複数ある場合は候補を列挙し、例への一致だけで自動採用しない。
+次の v0.4 では重複する処理の抽出を扱う。
