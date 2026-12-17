@@ -21,7 +21,7 @@ MAX_REQUEST = 65536
 
 
 def _read_job(data):
-    keys = {'schema', 'name', 'examples', 'checks', 'use', 'repair', 'limits', 'select', 'canonical_mul', 'types', 'value_join'}
+    keys = {'schema', 'name', 'examples', 'checks', 'use', 'repair', 'limits', 'select', 'canonical_mul', 'types', 'value_join', 'partial_join'}
     if not isinstance(data, dict) or set(data) - keys or data.get('schema') != SCHEMA:
         raise ValueError('expected a seed-job-1 object with known fields')
     name = data.get('name')
@@ -48,6 +48,8 @@ def _read_job(data):
         raise ValueError('canonical_mul must be boolean')
     if type(data.get('value_join',False)) is not bool or (data.get('value_join') and typed is None):
         raise ValueError('value_join requires a boolean and an explicit types catalog')
+    if type(data.get('partial_join',False)) is not bool or (data.get('partial_join') and not data.get('value_join')):
+        raise ValueError('partial_join requires a boolean and value_join')
     select = data.get('select')
     if select is not None and (not isinstance(select, str) or not ID.fullmatch(select)):
         raise ValueError('select requires the full candidate id')
@@ -144,7 +146,7 @@ def develop(lib, data, approval=None):
                         limit=limits['search'], budget=limits['steps'],
                         select=select, capture=captured,
                         canonical_mul=data.get('canonical_mul',False), typed=typed,
-                        value_join=data.get('value_join',False))
+                        value_join=data.get('value_join',False), partial_join=data.get('partial_join',False))
             stats = {k:out[k] for k in ('enumerated','deduplicated','value_join') if k in out}
             record('synth', out['status'], tried=out['tried'], candidates=out['candidates'], **stats)
             if out['status'] == 'no_match':
@@ -199,6 +201,8 @@ def brief(result):
                 summary['failure'] = last
             if 'errors' in last:
                 summary['errors'] = last['errors']
+            if last['stage']=='synth' and last.get('candidates'):
+                summary['provisional_candidates']=len(last['candidates'])
     return summary
 
 
