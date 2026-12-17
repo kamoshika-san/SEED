@@ -1,4 +1,4 @@
-"""SEED 0.1.0 — small control-flow graph interpreter."""
+"""SEED 0.2.0 — small control-flow graph interpreter."""
 import ast as A
 import json, operator as op, sys
 from pathlib import Path
@@ -13,8 +13,8 @@ def check(ok,n):
     if not ok:
         raise ValueError(f'unsupported {type(n).__name__} at line {n.lineno}')
 
-def build(source):
-    funcs={}
+def build(source, external=None):
+    funcs=dict(external or {})
     definitions=A.parse(source).body
     for f in definitions:
         check(isinstance(f,A.FunctionDef) and f.name not in funcs|BUILTINS

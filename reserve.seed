@@ -1,0 +1,2 @@
+def packs(n,size):
+    return (n+size-1)//size+1

@@ -1,0 +1,2 @@
+def order(qty):
+    return boxes(qty,10)*500
