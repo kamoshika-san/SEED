@@ -1,0 +1,25 @@
+def prime(n):
+    if n<2:
+        return False
+    d=2
+    while d*d<=n:
+        if n%d==0:
+            return False
+        d=d+1
+    return True
+
+def fib(n):
+    if n<2:
+        return n
+    return fib(n-1)+fib(n-2)
+
+def packs(n,size):
+    return (n+size-1)//size
+
+def quote(qty,size,price):
+    i=0
+    total=0
+    while i<len(qty):
+        total=total+packs(qty[i],size)*price
+        i=i+1
+    return total
