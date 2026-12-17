@@ -36,6 +36,24 @@ python workflow.py examples/typed-materials-job.json --db typed.db
 
 未記載の命令は型付き探索に含めない。版番号か内容IDを指定し、カタログ最大2,000件、ジョブ全体64 KiB、プランニング最大100,000組、従来と同じく最大8引数・5呼び出し。上限に達した場合は登録しない。[1,000命令の計測と失敗例](research/05/README.md)を参照。
 
+### 型をライブラリに登録して再利用する
+
+```sh
+python library.py --db typed.db add materials.seed bags --signature '[["Quantity","PackSize"],"Packs"]'
+python library.py --db typed.db add materials.seed cost --signature '[["Packs","UnitYen"],"NetYen"]'
+python library.py --db typed.db add materials.seed tax --signature '[["NetYen"],"GrossYen"]'
+python workflow.py examples/registered-materials-job.json --db typed.db --brief
+```
+
+ジョブの `types` は inputs と output だけでよい。functions を省くと、各命令の最新版に保存されている型を検索に使う。型のない最新版は対象外で、旧版へ勝手に戻らない。use で型付きの名前や明示版だけに絞れる。修復元も型を保存した名前または明示版を指定する。従来どおり functions を明示して、ジョブ限定の型を使うこともできる。
+
+- 既存命令への追記は `python library.py --db typed.db signature bags@1 --set '[["Quantity","PackSize"],"Packs"]'`。確認は `signature bags@1`。一度保存した型は同じ版では上書きしない。コードを更新した新しい版には、必要なら型を改めて付ける。
+- 型は内容IDではなく「名前＋版」に保存する。同じコードでも、別名なら別の業務上の型を持てる。型付きジョブを承認して登録した関数の型も、次のジョブで再利用できる。
+- 自動取得した版・型は承認IDに反映される。検索対象が変わったら、候補を確認し直す。固定版だけを使う場合は use に指定する。
+- 名前・版を指定して export/import すると型も移せる。内容IDだけの export には型を付けない。型情報付きバンドルの整合性確認は、発行者の認証ではない。
+
+[1,000命令での再計測](research/08/README.md)では、型カタログを事前登録するとジョブのJSONが40,002から321バイトになった。初回の型付けや、業務上の意味の確認は別途必要。
+
 ### 型が同じ候補を、例の値から絞る
 
 型カタログ付きのジョブで `"value_join": true` を指定できる。3段のデータフローが「整数の中間値を返す関数 → 中間値と元の引数を掛けて固定値を足す → 小計に正の整数で割った商と固定値を足す」の形に限られると確認できたら、期待値から小計を厳密に逆算する。すべての例でつながる組み合わせだけを通常どおり実行し、追加チェックと承認を要求する。関数名は判定に使わない。形が違う場合は同じ型付き探索へ戻る。詳しくは[同型1,000命令の再試験](research/06/README.md)。

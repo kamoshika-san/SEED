@@ -1,0 +1,20 @@
+{
+  "persisted_functions": 1000,
+  "database_reopened": true,
+  "full_job_bytes": 40002,
+  "registry_job_bytes": 321,
+  "omitted_mapping_bytes": 39668,
+  "match": true,
+  "scoped_functions": 1000,
+  "saved_signature": [
+    [
+      "Quantity",
+      "PackSize",
+      "UnitYen"
+    ],
+    "GrossYen"
+  ],
+  "held_out_passed": 160,
+  "held_out_total": 160,
+  "ai_calls": 0
+}

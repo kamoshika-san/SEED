@@ -11,7 +11,7 @@ from library import Library, digest, encode
 from repair import repair
 from seed import BUILTINS, run
 from synthesis import synth
-from type_scope import ScopeLimit, checked_catalog, plan_scope
+from type_scope import MAX_CATALOG, ScopeLimit, checked_catalog, checked_signature, plan_scope
 
 SCHEMA = 'seed-job-1'
 ID = re.compile(r'sha256:[0-9a-f]{64}\Z')
@@ -47,7 +47,7 @@ def _read_job(data):
     if type(data.get('canonical_mul',False)) is not bool:
         raise ValueError('canonical_mul must be boolean')
     if type(data.get('value_join',False)) is not bool or (data.get('value_join') and typed is None):
-        raise ValueError('value_join requires a boolean and an explicit types catalog')
+        raise ValueError('value_join requires a boolean and typed inputs and output')
     if type(data.get('partial_join',False)) is not bool or (data.get('partial_join') and not data.get('value_join')):
         raise ValueError('partial_join requires a boolean and value_join')
     select = data.get('select')
@@ -81,19 +81,46 @@ def develop(lib, data, approval=None):
 
     with lib.db:
         lib.db.execute('BEGIN IMMEDIATE' if approval else 'BEGIN')
+        auto_fingerprint=None
         if typed is not None:
             inputs, target, declared = typed
-            if refs is None:
-                refs = sorted(declared)
+            automatic=declared is None
+            if automatic:
+                if refs is None:
+                    declared=lib.latest_catalog(exclude=name,limit=MAX_CATALOG+1)
+                    if len(declared)>MAX_CATALOG:
+                        return stop('need_scope',reason='type catalog exceeds 2000; restrict use')
+                    refs=list(declared)
+                else:
+                    declared={}
+                    for ref in refs:
+                        meta=lib.signature(ref)
+                        if meta['signature'] is None:
+                            raise ValueError('no saved signature for '+meta['ref'])
+                        declared[meta['ref']]=checked_signature(meta['signature'])
+                    refs=list(declared)
+                if fix is not None:
+                    meta=lib.signature(fix)
+                    if meta['signature'] is None:
+                        raise ValueError('no saved signature for '+meta['ref'])
+                    fix=meta['ref']
+                    declared[fix]=checked_signature(meta['signature'])
+                auto_fingerprint=dict(functions=declared,repair=fix)
+                if not declared and data.get('use') is None:
+                    return stop('need_signatures',reason='register types or provide a functions catalog')
+            else:
+                if refs is None:
+                    refs = sorted(declared)
+                entries=lib.history('')
+                known={f"{v['name']}@{v['version']}" for v in entries} | {v['id'] for v in entries}
+                if set(refs)-known or (fix is not None and fix not in known):
+                    raise ValueError('unknown version or content id in types catalog')
             if set(refs)-set(declared) or (fix is not None and declared.get(fix)!=(inputs,target)):
                 raise ValueError('use/repair needs matching pinned types')
-            entries=lib.history('')
-            known={f"{v['name']}@{v['version']}" for v in entries} | {v['id'] for v in entries}
-            if set(refs)-known or (fix is not None and fix not in known):
-                raise ValueError('unknown version or content id in types catalog')
             typed=(inputs,target,{ref:declared[ref] for ref in refs})
             find_refs=[ref for ref in refs if declared[ref]==(inputs,target)]
-            record('types','selected',catalog=len(declared),scope=len(refs),direct=len(find_refs))
+            details={'source':'library'} if automatic else {}
+            record('types','selected',catalog=len(declared),scope=len(refs),direct=len(find_refs),**details)
         elif refs is None:
             refs = sorted({item['name'] for item in lib.history('')})
             if len(refs) > 32:
@@ -171,6 +198,8 @@ def develop(lib, data, approval=None):
                              checks=sorted((key(a), e) for a, e in checks))
         if typed is not None:
             approval_record['types']=data['types']
+            if auto_fingerprint is not None:
+                approval_record['library_types']=auto_fingerprint
         plan=digest(approval_record)
         extra = dict(candidate=ident, plan=plan)
         if approval is None:
@@ -184,6 +213,8 @@ def develop(lib, data, approval=None):
         if existing is not None and existing != ident:
             return stop('name_conflict', **extra)
         saved = lib.store_version(name, candidate, immutable=True)
+        if typed is not None:
+            lib.store_signature(name,saved['version'],[list(typed[0]),typed[1]],candidate)
         return stop('registered', saved=saved, **extra)
 
 
