@@ -1,0 +1,185 @@
+{
+  "plain": {
+    "body_tokens": 625,
+    "strict": 6,
+    "functional": 8,
+    "per_strict": 104.16666666666667,
+    "per_functional": 78.125,
+    "runs": [
+      {
+        "input": 235,
+        "output": 77,
+        "scores": {
+          "A": {
+            "inputs": 121,
+            "errors": 0,
+            "syntax_ok": true
+          },
+          "B": {
+            "inputs": 7161,
+            "errors": 0,
+            "syntax_ok": true
+          },
+          "C": {
+            "inputs": 60701,
+            "errors": 0,
+            "syntax_ok": false
+          },
+          "D": {
+            "inputs": 4221,
+            "errors": 0,
+            "syntax_ok": true
+          }
+        }
+      },
+      {
+        "input": 235,
+        "output": 78,
+        "scores": {
+          "A": {
+            "inputs": 121,
+            "errors": 0,
+            "syntax_ok": true
+          },
+          "B": {
+            "inputs": 7161,
+            "errors": 0,
+            "syntax_ok": true
+          },
+          "C": {
+            "inputs": 60701,
+            "errors": 0,
+            "syntax_ok": false
+          },
+          "D": {
+            "inputs": 4221,
+            "errors": 0,
+            "syntax_ok": true
+          }
+        }
+      }
+    ]
+  },
+  "library": {
+    "body_tokens": 740,
+    "strict": 8,
+    "functional": 8,
+    "per_strict": 92.5,
+    "per_functional": 92.5,
+    "runs": [
+      {
+        "input": 295,
+        "output": 76,
+        "scores": {
+          "A": {
+            "inputs": 121,
+            "errors": 0,
+            "syntax_ok": true
+          },
+          "B": {
+            "inputs": 7161,
+            "errors": 0,
+            "syntax_ok": true
+          },
+          "C": {
+            "inputs": 60701,
+            "errors": 0,
+            "syntax_ok": true
+          },
+          "D": {
+            "inputs": 4221,
+            "errors": 0,
+            "syntax_ok": true
+          }
+        }
+      },
+      {
+        "input": 295,
+        "output": 74,
+        "scores": {
+          "A": {
+            "inputs": 121,
+            "errors": 0,
+            "syntax_ok": true
+          },
+          "B": {
+            "inputs": 7161,
+            "errors": 0,
+            "syntax_ok": true
+          },
+          "C": {
+            "inputs": 60701,
+            "errors": 0,
+            "syntax_ok": true
+          },
+          "D": {
+            "inputs": 4221,
+            "errors": 0,
+            "syntax_ok": true
+          }
+        }
+      }
+    ]
+  },
+  "seed": {
+    "body_tokens": 653,
+    "strict": 8,
+    "functional": 8,
+    "per_strict": 81.625,
+    "per_functional": 81.625,
+    "runs": [
+      {
+        "input": 270,
+        "output": 57,
+        "scores": {
+          "A": {
+            "inputs": 121,
+            "errors": 0,
+            "syntax_ok": true
+          },
+          "B": {
+            "inputs": 7161,
+            "errors": 0,
+            "syntax_ok": true
+          },
+          "C": {
+            "inputs": 60701,
+            "errors": 0,
+            "syntax_ok": true
+          },
+          "D": {
+            "inputs": 4221,
+            "errors": 0,
+            "syntax_ok": true
+          }
+        }
+      },
+      {
+        "input": 270,
+        "output": 56,
+        "scores": {
+          "A": {
+            "inputs": 121,
+            "errors": 0,
+            "syntax_ok": true
+          },
+          "B": {
+            "inputs": 7161,
+            "errors": 0,
+            "syntax_ok": true
+          },
+          "C": {
+            "inputs": 60701,
+            "errors": 0,
+            "syntax_ok": true
+          },
+          "D": {
+            "inputs": 4221,
+            "errors": 0,
+            "syntax_ok": true
+          }
+        }
+      }
+    ]
+  }
+}
