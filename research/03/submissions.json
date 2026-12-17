@@ -1,0 +1,14 @@
+[
+  {"task":"lookup","arm":"python","repeat":1,"answers":["def answer(n,s):\n    return spare(n,s)"]},
+  {"task":"lookup","arm":"seed","repeat":1,"answers":["{\"use\":[\"spare\"]}"]},
+  {"task":"repair","arm":"python","repeat":1,"answers":["def answer(n,s): return (n+s-1)//s"]},
+  {"task":"repair","arm":"seed","repeat":1,"answers":["{\"repair\":\"broken\"}"]},
+  {"task":"compose","arm":"python","repeat":1,"answers":["def answer(n, s, p):\n    return tax(cost(bags(n, s), p))"]},
+  {"task":"compose","arm":"seed","repeat":1,"answers":["{\"use\":[\"bags\",\"cost\",\"tax\"]}","{\"select\":2}"]},
+  {"task":"lookup","arm":"python","repeat":2,"answers":["def answer(n,s):return spare(n,s)"]},
+  {"task":"lookup","arm":"seed","repeat":2,"answers":["{\"use\":[\"spare\"]}"]},
+  {"task":"repair","arm":"python","repeat":2,"answers":["def answer(n, s):\n    return (n + s - 1) // s"]},
+  {"task":"repair","arm":"seed","repeat":2,"answers":["{\"repair\":\"function\"}","{\"repair\":\"broken\"}"]},
+  {"task":"compose","arm":"python","repeat":2,"answers":["def answer(n,s,p):\n    return tax(cost(bags(n,s),p))"]},
+  {"task":"compose","arm":"seed","repeat":2,"answers":["def answer(n,s,p):\n    return tax(cost(bags(n,s),p))","{\"use\":[\"bags\",\"cost\",\"tax\"]}","{\"select\":2}"]}
+]
