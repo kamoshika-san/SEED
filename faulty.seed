@@ -1,0 +1,2 @@
+def boxes(n,size):
+    return (n+size+1)//size

@@ -1,5 +1,23 @@
-# SEED 0.4.0 ｜共通する計算式の自動抽出
+# SEED 0.5.0 ｜入出力例を使った自動修復
 Python 3.12で確認。追加パッケージ不要。展開先で実行する。下記は新規の lab.db を使う。--db を省くと ~/.seed/library.db がプロジェクトを横断する個人用データベースになる。全コマンドはJSONで応答する。
+
+## テストから1か所の修正を探す
+
+新しい repair.db で次を実行する。faulty.seed は袋数の切り上げ式に +1 と書いてしまい、30個を10個ずつ詰めると4袋と答える。
+
+    python library.py --db repair.db add faulty.seed boxes
+    python library.py --db repair.db repair boxes --file packs.json
+    python library.py --db repair.db repair boxes --file packs.json --check check_boxes.json --apply-as fixed
+    python library.py --db repair.db run fixed 30 10
+    python library.py --db repair.db run boxes 30 10
+
+3例で14案を探索すると、加算を減算に替える1案が残る。別の6例も通れば fixed を新規登録する。修正版は3、原版は4を返す。書き換えるのは保存用グラフのコピーだけで、元ファイルや既存の呼び出し側は変更しない。
+
+- --file または --cases は find と同じ書式。重複排除後の0始まりの入力番号が failures の case に対応する。edit.path は graph.f0.nodes を起点とする配列添字の列。
+- 対象はルート関数内の算術演算子同士、比較演算子同士、整数定数のいずれか1か所。定数候補は0、1、現在値±1のうち非負の別値。依存先や制御構造の書き換えは行わない。
+- ok は要求の処理結果。status が passing なら原版が合格、no_match は候補なし、ambiguous は複数、candidate は一意の候補、registered は新規保存済み。incomplete は探索上限や実行上限に到達、rejected は追加検証失敗。candidates は探索例を通った案なので status も確認する。
+- --apply-as には未使用の名前と、探索入力と重ならない --check が必要。追加例は候補の絞り込みには使わない。例が不足したままの過適合や未検証入力での不具合までは防げない。
+- --limit は試す変更数（既定128）、--budget は1回の実行ノード数（既定10000）。総時間やメモリの制限ではない。信頼できる小規模な入力を使用する。
 
 ## 共通の式を見つけて再利用する
 
@@ -77,7 +95,7 @@ SQLiteに命令本体と名前別の版履歴を分離して保存。seed-cfg-1 
 
 ## 回帰テスト
     python test.py
-    python -m unittest test_library test_find test_learn
+    python -m unittest test_library test_find test_learn test_repair
 
 後者は一時DBを作り、独立プロセスで再利用、版固定、循環呼び出し、重複、移植、不整合の検出などを確認する。
 
@@ -85,4 +103,4 @@ SQLiteに命令本体と名前別の版履歴を分離して保存。seed-cfg-1 
 
 main で開発し、リリース時に vX.Y.Z タグを付ける。v0.1.0 と v0.2.0 は配布済みZIPの内容から履歴を復元した。個人用DBは管理対象外。試作時の比較実験は [research/01](research/01/README.md) に収録した。実験に限り tiktoken が必要。
 
-次の v0.5 では自動テストと修復を扱う。
+次の v0.6 では既存命令を組み合わせるプログラム合成を扱う。

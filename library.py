@@ -125,8 +125,23 @@ def main():
     s=sub.add_parser('learn',help='extract recurring arithmetic expressions')
     s.add_argument('--apply',action='store_true',help='register verified candidates')
     s.add_argument('--minimum',type=int,default=2,help='minimum distinct source objects')
+    s=sub.add_parser('repair',help='test and search one-edit repairs')
+    s.add_argument('ref')
+    sources=s.add_mutually_exclusive_group(required=True)
+    sources.add_argument('--cases',help='JSON array of [arguments, output] pairs')
+    sources.add_argument('--file',type=Path)
+    s.add_argument('--check',type=Path,help='separate validation examples')
+    s.add_argument('--apply-as',help='save a unique checked result under a new name')
+    s.add_argument('--limit',type=int,default=128)
+    s.add_argument('--budget',type=int,default=10000)
     a=p.parse_args()
     lib=Library(a.db)
+    if a.cmd=='repair':
+        from repair import repair
+        data=a.file.read_text(encoding='utf8') if a.file else a.cases
+        checks=json.loads(a.check.read_text(encoding='utf8')) if a.check else None
+        return repair(lib,a.ref,json.loads(data),checks,limit=a.limit,
+                      budget=a.budget,apply_as=a.apply_as)
     if a.cmd=='learn':
         from learning import learn
         return learn(lib,a.apply,a.minimum)

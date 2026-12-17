@@ -1,4 +1,4 @@
-"""SEED 0.4.0 — small control-flow graph interpreter."""
+"""SEED 0.5.0 — small control-flow graph interpreter."""
 import ast as A
 import json, operator as op, sys
 from pathlib import Path
