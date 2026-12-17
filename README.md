@@ -188,3 +188,23 @@ SQLiteに命令本体と名前別の版履歴を分離して保存。seed-cfg-1 
 main で開発し、リリース時に vX.Y.Z タグを付ける。v0.1.0 と v0.2.0 は配布済みZIPの内容から履歴を復元した。個人用DBは管理対象外。試作時の比較実験は [research/01](research/01/README.md) に収録した。実験に限り tiktoken が必要。
 
 [比較検証02](research/02/README.md) では短い実装とJSONの往復を計数した。モデルによる総開発効率の改善は未確認。
+
+## Pythonから先にローカル探索を試す
+
+既存の seed-job-1 と登録済みのライブラリを使う。標準ライブラリのみで動作する例。
+
+    from library import Library, build, snapshot
+    from local_first import resolve
+
+    lib = Library(':memory:')
+    lib.save('double', snapshot(build('def double(x): return x*2'), 'double'))
+    job = dict(schema='seed-job-1', name='twice', examples=[[[3],6]], checks=[[[7],14]])
+    report, fn = resolve(lib, job, backend='python')
+    assert report['route'] == 'local' and fn(9) == 18
+    lib.db.close()
+
+既定の backend='seed' はSEEDの実行器を使う。'python' は再帰のない単一returnの式だけをPythonの関数へ変換する。ループや分岐のある候補なら unsupported として止まる。変換後の呼び出しにはSEEDの実行予算は適用されない。
+
+候補がない場合だけ route='request' に名前と公開例を返す。任意の fallback を指定すると、この要求を引数に1回呼び出し、返されたPython関数を例と追加チェックで検証する。呼び出し側が用意する信頼済みの関数に限る。コールバック自身の例外は呼び出し側で扱う。未信頼のモデル出力を直接実行しないこと。通信や自動登録は行わない。曖昧、探索未完了、検証失敗なら関数を返さず停止する。候補の採用は従来の承認フローで行う。例への一致だけで未知入力の正しさは保証できない。
+
+[研究10の比較結果と反例](research/10/README.md)

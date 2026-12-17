@@ -1,0 +1,153 @@
+{
+  "meter": "historical message text only, conditional replay",
+  "provider_calls": 0,
+  "formal_gate": "unmeasured",
+  "totals": {
+    "A": {
+      "passed": 6,
+      "messages": 6,
+      "text": 1403,
+      "regressions": 0
+    },
+    "B": {
+      "passed": 6,
+      "messages": 6,
+      "text": 1566,
+      "regressions": 0
+    },
+    "C": {
+      "passed": 6,
+      "messages": 2,
+      "text": 546,
+      "regressions": 0
+    },
+    "D": {
+      "passed": 6,
+      "messages": 2,
+      "text": 468,
+      "regressions": 0
+    }
+  },
+  "local_routes": [
+    {
+      "arm": "C",
+      "task": "packs",
+      "repeat": 1,
+      "route": "fallback",
+      "messages": 1,
+      "text": 273,
+      "correct": 80,
+      "regressions": 0
+    },
+    {
+      "arm": "C",
+      "task": "freight",
+      "repeat": 1,
+      "route": "local",
+      "messages": 0,
+      "text": 0,
+      "correct": 80,
+      "regressions": 0
+    },
+    {
+      "arm": "C",
+      "task": "refund",
+      "repeat": 1,
+      "route": "local",
+      "messages": 0,
+      "text": 0,
+      "correct": 80,
+      "regressions": 0
+    },
+    {
+      "arm": "C",
+      "task": "packs",
+      "repeat": 2,
+      "route": "fallback",
+      "messages": 1,
+      "text": 273,
+      "correct": 80,
+      "regressions": 0
+    },
+    {
+      "arm": "C",
+      "task": "freight",
+      "repeat": 2,
+      "route": "local",
+      "messages": 0,
+      "text": 0,
+      "correct": 80,
+      "regressions": 0
+    },
+    {
+      "arm": "C",
+      "task": "refund",
+      "repeat": 2,
+      "route": "local",
+      "messages": 0,
+      "text": 0,
+      "correct": 80,
+      "regressions": 0
+    },
+    {
+      "arm": "D",
+      "task": "packs",
+      "repeat": 1,
+      "route": "fallback",
+      "messages": 1,
+      "text": 234,
+      "correct": 80,
+      "regressions": 0
+    },
+    {
+      "arm": "D",
+      "task": "freight",
+      "repeat": 1,
+      "route": "local",
+      "messages": 0,
+      "text": 0,
+      "correct": 80,
+      "regressions": 0
+    },
+    {
+      "arm": "D",
+      "task": "refund",
+      "repeat": 1,
+      "route": "local",
+      "messages": 0,
+      "text": 0,
+      "correct": 80,
+      "regressions": 0
+    },
+    {
+      "arm": "D",
+      "task": "packs",
+      "repeat": 2,
+      "route": "fallback",
+      "messages": 1,
+      "text": 234,
+      "correct": 80,
+      "regressions": 0
+    },
+    {
+      "arm": "D",
+      "task": "freight",
+      "repeat": 2,
+      "route": "local",
+      "messages": 0,
+      "text": 0,
+      "correct": 80,
+      "regressions": 0
+    },
+    {
+      "arm": "D",
+      "task": "refund",
+      "repeat": 2,
+      "route": "local",
+      "messages": 0,
+      "text": 0,
+      "correct": 80,
+      "regressions": 0
+    }
+  ]
+}

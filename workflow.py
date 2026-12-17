@@ -65,7 +65,7 @@ def _read_job(data):
     return name, cases, checks, refs, fix, select, options, typed
 
 
-def develop(lib, data, approval=None):
+def develop(lib, data, approval=None, *, capture=None):
     """Evaluate examples, then distinct checks; write only on exact approval."""
     name, cases, checks, refs, fix, select, limits, typed = _read_job(data)
     if approval is not None and (not isinstance(approval, str) or not ID.fullmatch(approval)):
@@ -203,6 +203,8 @@ def develop(lib, data, approval=None):
         plan=digest(approval_record)
         extra = dict(candidate=ident, plan=plan)
         if approval is None:
+            if capture is not None:
+                capture.append(candidate)
             return stop('candidate', **extra)
         if approval != plan:
             return stop('approval_mismatch', **extra)

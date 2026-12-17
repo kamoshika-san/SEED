@@ -1,0 +1,72 @@
+[
+  {
+    "task": "layout",
+    "backend": "seed",
+    "status": "candidate",
+    "held_out": 996,
+    "errors": 0
+  },
+  {
+    "task": "layout",
+    "backend": "python",
+    "status": "candidate",
+    "held_out": 996,
+    "errors": 0
+  },
+  {
+    "task": "restock",
+    "backend": "seed",
+    "status": "candidate",
+    "held_out": 1599,
+    "errors": 0
+  },
+  {
+    "task": "restock",
+    "backend": "python",
+    "status": "candidate",
+    "held_out": 1599,
+    "errors": 0
+  },
+  {
+    "task": "time",
+    "backend": "seed",
+    "status": "candidate",
+    "held_out": 1030,
+    "errors": 0
+  },
+  {
+    "task": "time",
+    "backend": "python",
+    "status": "candidate",
+    "held_out": 1030,
+    "errors": 0
+  },
+  {
+    "task": "minimum",
+    "backend": "seed",
+    "status": "need_implementation",
+    "held_out": 0,
+    "errors": null
+  },
+  {
+    "task": "minimum",
+    "backend": "python",
+    "status": "need_implementation",
+    "held_out": 0,
+    "errors": null
+  },
+  {
+    "task": "overtime",
+    "backend": "seed",
+    "status": "candidate",
+    "held_out": 116,
+    "errors": 115
+  },
+  {
+    "task": "overtime",
+    "backend": "python",
+    "status": "candidate",
+    "held_out": 116,
+    "errors": 115
+  }
+]
