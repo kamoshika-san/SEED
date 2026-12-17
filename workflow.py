@@ -21,7 +21,7 @@ MAX_REQUEST = 65536
 
 
 def _read_job(data):
-    keys = {'schema', 'name', 'examples', 'checks', 'use', 'repair', 'limits', 'select', 'canonical_mul', 'types', 'value_join', 'partial_join', 'boundary', 'question_policy'}
+    keys = {'schema', 'name', 'examples', 'checks', 'use', 'repair', 'limits', 'select', 'canonical_mul', 'types', 'value_join', 'partial_join', 'boundary', 'question_policy', 'contract'}
     if not isinstance(data, dict) or set(data) - keys or data.get('schema') != SCHEMA:
         raise ValueError('expected a seed-job-1 object with known fields')
     name = data.get('name')
@@ -47,6 +47,9 @@ def _read_job(data):
                 or any(type(x) is not int or not lo<=x<=hi for args,_ in cases+checks
                        for x,(lo,hi) in zip(args,bounds))):
             raise ValueError('boundary needs one inclusive integer range per input covering all rows')
+    if 'contract' in data:
+        from points_contract import Points
+        Points.parse(data)
     refs = data.get('use')
     if refs is not None:
         if (not isinstance(refs, list) or len(refs) > 32
@@ -103,6 +106,15 @@ def develop(lib, data, approval=None, *, capture=None):
 
     with lib.db:
         lib.db.execute('BEGIN IMMEDIATE' if approval else 'BEGIN')
+        rule = None
+        if 'contract' in data:
+            from points_contract import Points
+            rule = Points.parse(data)
+            extra_cases = rule.replay(lib,data)
+            if extra_cases:
+                data = dict(data,examples=data['examples']+extra_cases)
+                _,cases = validate(data['examples'])
+                record('memory','replayed',count=len(extra_cases))
         auto_fingerprint=None
         if typed is not None:
             inputs, target, declared = typed
@@ -213,11 +225,17 @@ def develop(lib, data, approval=None, *, capture=None):
                         value_join=data.get('value_join',False), partial_join=data.get('partial_join',False))
             stats = {k:out[k] for k in ('enumerated','deduplicated','value_join') if k in out}
             record('synth', out['status'], tried=out['tried'], candidates=out['candidates'], **stats)
-            if out['status'] == 'no_match':
+            if out['status']=='no_match' and rule and select is None:
+                candidate = rule.generate()
+                record('points','generated')
+            elif out['status']=='no_match' and rule:
+                return stop('selection_invalid')
+            elif out['status']=='no_match':
                 return stop('need_implementation', reason='no match in bounded search')
-            if out['status'] != 'candidate':
+            elif out['status']!='candidate':
                 return stop(out['status'])
-            candidate = captured[0]
+            else:
+                candidate = captured[0]
 
         ident = digest(candidate)
         if select is not None and select != ident:
@@ -242,6 +260,19 @@ def develop(lib, data, approval=None, *, capture=None):
             if blocked:
                 return blocked
             approval_record['boundary']=data['boundary']
+        if rule:
+            def evaluate(x):
+                result = run(candidate['graph'],'f0',[x],budget=limits['steps'])
+                if not result['ok']:
+                    raise ValueError('contract execution failed')
+                return result['value']
+            status,stats,witness = rule.audit(evaluate,{a[0] for a,_ in cases+checks},ident)
+            record('contract',status,**stats)
+            if witness:
+                return stop(status,candidate=ident,counterexample=witness)
+            if status!='passed':
+                return stop(status)
+            approval_record['contract'] = rule.scope
         plan=digest(approval_record)
         extra = dict(candidate=ident, plan=plan)
         if approval is None:
@@ -310,7 +341,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('job', type=Path)
     parser.add_argument('--db', default='~/.seed/library.db')
-    parser.add_argument('--approve')
+    action = parser.add_mutually_exclusive_group()
+    action.add_argument('--approve')
+    action.add_argument('--remember-failure',action='store_true')
     parser.add_argument('--instruction', type=Path)
     parser.add_argument('--brief', action='store_true')
     args = parser.parse_args()
@@ -321,7 +354,12 @@ def main():
         _read_job(job)
         lib = Library(args.db)
         try:
-            result = develop(lib, job, args.approve)
+            if args.remember_failure:
+                from points_contract import remember_failure
+                result = dict(ok=True,schema='seed-result-1',status='remembered',
+                              name=job['name'],counterexample=remember_failure(lib,job))
+            else:
+                result = develop(lib, job, args.approve)
         finally:
             lib.db.close()
     except (ValueError, TypeError, KeyError, OSError, RecursionError, sqlite3.Error) as exc:

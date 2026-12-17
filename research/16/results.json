@@ -1,0 +1,68 @@
+[
+  {
+    "size": 100,
+    "inputs": 61,
+    "original_errors": 30,
+    "witness": {
+      "args": [
+        31
+      ],
+      "expected": 90,
+      "actual": 93
+    },
+    "first_runs": 1,
+    "retry_stages": [
+      "memory",
+      "types",
+      "find",
+      "type_plan",
+      "synth",
+      "points",
+      "check",
+      "boundary",
+      "contract"
+    ],
+    "verification": {
+      "stage": "contract",
+      "status": "passed",
+      "uncovered": 2,
+      "runs": 5,
+      "domain": 61,
+      "mode": "template"
+    },
+    "retry_errors": 0
+  },
+  {
+    "size": 1000,
+    "inputs": 61,
+    "original_errors": 30,
+    "witness": {
+      "args": [
+        31
+      ],
+      "expected": 90,
+      "actual": 93
+    },
+    "first_runs": 1,
+    "retry_stages": [
+      "memory",
+      "types",
+      "find",
+      "type_plan",
+      "synth",
+      "points",
+      "check",
+      "boundary",
+      "contract"
+    ],
+    "verification": {
+      "stage": "contract",
+      "status": "passed",
+      "uncovered": 2,
+      "runs": 5,
+      "domain": 61,
+      "mode": "template"
+    },
+    "retry_errors": 0
+  }
+]
