@@ -28,20 +28,33 @@ def name(value):
     return isinstance(value,str) and len(value) <= 64 and value.isidentifier()
 
 
+def checked_signature(sig, arity=None):
+    if (not isinstance(sig,list) or len(sig)!=2 or not isinstance(sig[0],list)
+            or len(sig[0])>8 or not all(map(name,sig[0])) or not name(sig[1])):
+        raise ValueError('signature must be [[input types], output type]')
+    if arity is not None and len(sig[0])!=arity:
+        raise ValueError('signature arity does not match the function')
+    return tuple(sig[0]),sig[1]
+
+
 def checked_catalog(data, arity):
-    if not isinstance(data,dict) or set(data)!={'inputs','output','functions'}:
-        raise ValueError('types requires inputs, output and functions')
-    inputs, target, entries = data['inputs'], data['output'], data['functions']
+    if not isinstance(data,dict) or set(data) not in (
+            {'inputs','output'}, {'inputs','output','functions'}):
+        raise ValueError('types requires inputs and output; functions is optional')
+    inputs, target = data['inputs'], data['output']
     if (not isinstance(inputs,list) or len(inputs)!=arity or not all(map(name,inputs))
-            or not name(target) or not isinstance(entries,dict) or len(entries)>MAX_CATALOG):
+            or not name(target)):
+        raise ValueError('invalid job signature')
+    if 'functions' not in data:
+        return tuple(inputs),target,None
+    entries=data['functions']
+    if not isinstance(entries,dict) or len(entries)>MAX_CATALOG:
         raise ValueError('invalid types catalog')
     result = {}
     for ref,sig in entries.items():
-        if (not isinstance(ref,str) or len(ref)>128 or not REF.fullmatch(ref)
-                or not isinstance(sig,list) or len(sig)!=2 or not isinstance(sig[0],list)
-                or len(sig[0])>8 or not all(map(name,sig[0])) or not name(sig[1])):
-            raise ValueError('invalid reference or signature in types catalog')
-        result[ref] = (tuple(sig[0]),sig[1])
+        if not isinstance(ref,str) or len(ref)>128 or not REF.fullmatch(ref):
+            raise ValueError('invalid reference in types catalog')
+        result[ref] = checked_signature(sig)
     return tuple(inputs),target,result
 
 
