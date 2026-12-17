@@ -4,6 +4,7 @@ from copy import deepcopy
 from discovery import key, validate
 from seed import run
 from type_scope import partitions
+from value_join import accelerator
 
 
 def is_plain_product(fn):
@@ -19,7 +20,7 @@ def is_plain_product(fn):
 
 
 def synth(lib, cases, checks=None, *, refs=None, depth=3, limit=20000,
-          budget=10000, select=None, apply_as=None, capture=None, canonical_mul=False, typed=None):
+          budget=10000, select=None, apply_as=None, capture=None, canonical_mul=False, typed=None, value_join=False):
     from library import digest, link, snapshot
     if not 1 <= depth <= 5 or limit < 1 or budget < 1:
         raise ValueError('use 1 to 5 calls and positive limits')
@@ -87,54 +88,79 @@ def synth(lib, cases, checks=None, *, refs=None, depth=3, limit=20000,
                 return False
         return True
 
-    for cost in range(1, depth+1):
-        layer = []
-        typed_layer = {}
-        symmetric_seen = set()
-        for alias, (ref, uid, count) in functions.items():
-            arg_types,output=port_types[alias] if typed is not None else (None,None)
-            for sizes in partitions(cost-1, count):
-                if typed is None:
-                    pools=(levels[s] for s in sizes)
-                else:
-                    pools=(typed_levels[s].get(kind,()) for s,kind in zip(sizes,arg_types))
-                for children in product(*pools):
-                    if enumerated >= limit:
-                        return dict(result,status='incomplete',complete=False)
-                    enumerated += 1
-                    if canonical_mul or typed is not None:
-                        result['enumerated'] = enumerated
-                    if alias in symmetric and any(x[0][0]=='read' for x in children):
-                        # A parameter read cannot fail. Do not reorder two calls:
-                        # the order in which their errors occur is observable.
-                        children = tuple(sorted(children,
-                            key=lambda child: (child[0][0]=='read', key(child[0]))))
-                        symkey = (alias, key([child[0] for child in children]))
-                        if symkey in symmetric_seen:
-                            result['deduplicated'] += 1
-                            continue
-                        symmetric_seen.add(symkey)
-                    expr = ['call', alias, *(deepcopy(child[0]) for child in children)]
-                    label = ref+'('+','.join(child[1] for child in children)+')'
-                    graph['root']['nodes'][0][2] = expr
-                    root_match = typed is None or output==target
-                    if root_match:
-                        result['tried'] += 1
-                    if root_match and matches(graph,'root',tests):
-                        obj = snapshot(graph,'root')
-                        ident = digest(obj)
-                        if ident not in found:
-                            found[ident] = obj
-                            result['candidates'].append(dict(id=ident,expression=label,calls=cost))
-                    if cost < depth:
-                        if typed is None:
-                            layer.append((expr,label))
-                        else:
-                            typed_layer.setdefault(output,[]).append((expr,label))
-        if found:
-            break
-        levels.append(layer)
-        typed_levels.append(typed_layer)
+    fast = accelerator(graph,port_types,input_types,target,tests,limit,budget) if (
+        value_join and typed is not None and depth >= 3) else None
+    if value_join:
+        result['value_join'] = {'status':'fallback'}
+    if fast is not None:
+        triples, counters = fast
+        result['value_join'] = dict(status='exact', **counters)
+        result['limited'] += counters['limited']
+        result['complete'] = counters['complete']
+        for head,middle,tail,indices,unit in triples:
+            hargs=[['read',params[i]] for i in indices]
+            expr=['call',tail,['call',middle,['call',head,*hargs],['read',params[unit]]]]
+            graph['root']['nodes'][0][2]=expr
+            result['tried']+=1
+            if not matches(graph,'root',tests):
+                continue
+            obj=snapshot(graph,'root')
+            ident=digest(obj)
+            if ident not in found:
+                head_ref,middle_ref,tail_ref=(functions[a][0] for a in (head,middle,tail))
+                params_label=','.join(params[i] for i in indices)
+                label=f'{tail_ref}({middle_ref}({head_ref}({params_label}),{params[unit]}))'
+                found[ident]=obj
+                result['candidates'].append(dict(id=ident,expression=label,calls=3))
+    else:
+        for cost in range(1, depth+1):
+            layer = []
+            typed_layer = {}
+            symmetric_seen = set()
+            for alias, (ref, uid, count) in functions.items():
+                arg_types,output=port_types[alias] if typed is not None else (None,None)
+                for sizes in partitions(cost-1, count):
+                    if typed is None:
+                        pools=(levels[s] for s in sizes)
+                    else:
+                        pools=(typed_levels[s].get(kind,()) for s,kind in zip(sizes,arg_types))
+                    for children in product(*pools):
+                        if enumerated >= limit:
+                            return dict(result,status='incomplete',complete=False)
+                        enumerated += 1
+                        if canonical_mul or typed is not None:
+                            result['enumerated'] = enumerated
+                        if alias in symmetric and any(x[0][0]=='read' for x in children):
+                            # A parameter read cannot fail. Do not reorder two calls:
+                            # the order in which their errors occur is observable.
+                            children = tuple(sorted(children,
+                                key=lambda child: (child[0][0]=='read', key(child[0]))))
+                            symkey = (alias, key([child[0] for child in children]))
+                            if symkey in symmetric_seen:
+                                result['deduplicated'] += 1
+                                continue
+                            symmetric_seen.add(symkey)
+                        expr = ['call', alias, *(deepcopy(child[0]) for child in children)]
+                        label = ref+'('+','.join(child[1] for child in children)+')'
+                        graph['root']['nodes'][0][2] = expr
+                        root_match = typed is None or output==target
+                        if root_match:
+                            result['tried'] += 1
+                        if root_match and matches(graph,'root',tests):
+                            obj = snapshot(graph,'root')
+                            ident = digest(obj)
+                            if ident not in found:
+                                found[ident] = obj
+                                result['candidates'].append(dict(id=ident,expression=label,calls=cost))
+                        if cost < depth:
+                            if typed is None:
+                                layer.append((expr,label))
+                            else:
+                                typed_layer.setdefault(output,[]).append((expr,label))
+            if found:
+                break
+            levels.append(layer)
+            typed_levels.append(typed_layer)
     if not result['complete']:
         return dict(result,status='incomplete')
     if not found:
