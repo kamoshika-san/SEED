@@ -2,6 +2,7 @@
   "schema": "seed-job-1",
   "name": "materials_price",
   "canonical_mul": true,
+  "value_join": true,
   "examples": [
     [
       [

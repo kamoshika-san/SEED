@@ -1,0 +1,112 @@
+{
+  "same_nominal_only": [
+    {
+      "size": 10,
+      "same_nominal_decoys": 7,
+      "typed": {
+        "status": "candidate",
+        "evaluated": 36,
+        "enumerated": 52,
+        "candidates": 1
+      },
+      "value": {
+        "status": "candidate",
+        "evaluated": 1,
+        "enumerated": 0,
+        "candidates": 1,
+        "join": {
+          "status": "exact",
+          "work": 12,
+          "head_calls": 16,
+          "tail_inversions": 12,
+          "triple_checks": 1,
+          "limited": 0,
+          "complete": true
+        },
+        "hidden_passed": 160,
+        "hidden_total": 160
+      }
+    },
+    {
+      "size": 100,
+      "same_nominal_decoys": 97,
+      "typed": {
+        "status": "incomplete",
+        "evaluated": 18844,
+        "enumerated": 20000,
+        "candidates": 0
+      },
+      "value": {
+        "status": "candidate",
+        "evaluated": 1,
+        "enumerated": 0,
+        "candidates": 1,
+        "join": {
+          "status": "exact",
+          "work": 104,
+          "head_calls": 136,
+          "tail_inversions": 114,
+          "triple_checks": 1,
+          "limited": 0,
+          "complete": true
+        },
+        "hidden_passed": 160,
+        "hidden_total": 160
+      }
+    },
+    {
+      "size": 1000,
+      "same_nominal_decoys": 997,
+      "typed": {
+        "status": "incomplete",
+        "evaluated": 0,
+        "enumerated": 20000,
+        "candidates": 0
+      },
+      "value": {
+        "status": "candidate",
+        "evaluated": 1,
+        "enumerated": 0,
+        "candidates": 1,
+        "join": {
+          "status": "exact",
+          "work": 1032,
+          "head_calls": 1336,
+          "tail_inversions": 1152,
+          "triple_checks": 1,
+          "limited": 0,
+          "complete": true
+        },
+        "hidden_passed": 160,
+        "hidden_total": 160
+      }
+    }
+  ],
+  "mixed_control": {
+    "size": 1000,
+    "same_nominal_decoys": 12,
+    "typed": {
+      "status": "candidate",
+      "evaluated": 125,
+      "enumerated": 155,
+      "candidates": 1
+    },
+    "value": {
+      "status": "candidate",
+      "evaluated": 1,
+      "enumerated": 0,
+      "candidates": 1,
+      "join": {
+        "status": "exact",
+        "work": 17,
+        "head_calls": 20,
+        "tail_inversions": 17,
+        "triple_checks": 1,
+        "limited": 0,
+        "complete": true
+      },
+      "hidden_passed": 160,
+      "hidden_total": 160
+    }
+  }
+}
