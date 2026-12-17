@@ -1,0 +1,4 @@
+{"A":"started(m)","B":"bill(excess(x,f),p)","C":"(net(x,d) if x>=300 else x) + (7 if (net(x,d) if x>=300 else x)>0 else 0)","D":"min(500,(n-n//3)*p+(n//3)*(p//2))"}
+{"A":"started(m)","B":"bill(excess(x,f),p)","C":"(net(x,d) if x>=300 else x)+(7 if (net(x,d) if x>=300 else x)>0 else 0)","D":"min(500,(n-n//3)*p+(n//3)*(p//2))"}
+{"A":1,"C":"(net(x,d) if x>=300 else x)+ (7 if (net(x,d) if x>=300 else x)>0 else 0)","D":"min(500,(n-n//3)*p+(n//3)*(p//2))"}
+{"A":1,"C":"(net(x,d) if x>=300 else x) + (7 if (net(x,d) if x>=300 else x)>0 else 0)","D":"min(500,(n-n//3)*p+(n//3)*(p//2))"}
