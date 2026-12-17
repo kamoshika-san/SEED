@@ -1,0 +1,306 @@
+[
+  {
+    "percent": 50,
+    "semantic": {
+      "correct": 12,
+      "missed": [],
+      "extra": [
+        2,
+        3,
+        6,
+        8,
+        9,
+        12,
+        14,
+        16,
+        17,
+        19,
+        21,
+        24
+      ],
+      "requests": 24,
+      "note_tokens": 544,
+      "loss": {
+        "1": 12,
+        "3": 12,
+        "10": 12
+      }
+    },
+    "adaptive": {
+      "correct": 20,
+      "missed": [
+        5,
+        18
+      ],
+      "extra": [
+        16,
+        19
+      ],
+      "requests": 12,
+      "note_tokens": 268,
+      "loss": {
+        "1": 4,
+        "3": 8,
+        "10": 22
+      }
+    },
+    "orders": {
+      "20": 24
+    }
+  },
+  {
+    "percent": 60,
+    "semantic": {
+      "correct": 12,
+      "missed": [],
+      "extra": [
+        2,
+        3,
+        6,
+        8,
+        9,
+        12,
+        14,
+        16,
+        17,
+        19,
+        21,
+        24
+      ],
+      "requests": 24,
+      "note_tokens": 544,
+      "loss": {
+        "1": 12,
+        "3": 12,
+        "10": 12
+      }
+    },
+    "adaptive": {
+      "correct": 20,
+      "missed": [
+        5,
+        18
+      ],
+      "extra": [
+        16,
+        19
+      ],
+      "requests": 12,
+      "note_tokens": 268,
+      "loss": {
+        "1": 4,
+        "3": 8,
+        "10": 22
+      }
+    },
+    "orders": {
+      "20": 24
+    }
+  },
+  {
+    "percent": 70,
+    "semantic": {
+      "correct": 11,
+      "missed": [
+        13
+      ],
+      "extra": [
+        2,
+        3,
+        6,
+        8,
+        9,
+        12,
+        14,
+        16,
+        17,
+        19,
+        21,
+        24
+      ],
+      "requests": 23,
+      "note_tokens": 522,
+      "loss": {
+        "1": 13,
+        "3": 15,
+        "10": 22
+      }
+    },
+    "adaptive": {
+      "correct": 20,
+      "missed": [
+        5,
+        18
+      ],
+      "extra": [
+        16,
+        19
+      ],
+      "requests": 12,
+      "note_tokens": 268,
+      "loss": {
+        "1": 4,
+        "3": 8,
+        "10": 22
+      }
+    },
+    "orders": {
+      "20": 24
+    }
+  },
+  {
+    "percent": 80,
+    "semantic": {
+      "correct": 11,
+      "missed": [
+        1,
+        4,
+        11,
+        13
+      ],
+      "extra": [
+        2,
+        3,
+        8,
+        12,
+        14,
+        16,
+        17,
+        19,
+        24
+      ],
+      "requests": 17,
+      "note_tokens": 387,
+      "loss": {
+        "1": 13,
+        "3": 21,
+        "10": 49
+      }
+    },
+    "adaptive": {
+      "correct": 20,
+      "missed": [
+        5,
+        18
+      ],
+      "extra": [
+        16,
+        19
+      ],
+      "requests": 12,
+      "note_tokens": 268,
+      "loss": {
+        "1": 4,
+        "3": 8,
+        "10": 22
+      }
+    },
+    "orders": {
+      "20": 24
+    }
+  },
+  {
+    "percent": 90,
+    "semantic": {
+      "correct": 10,
+      "missed": [
+        1,
+        4,
+        5,
+        7,
+        10,
+        11,
+        13,
+        15,
+        23
+      ],
+      "extra": [
+        2,
+        8,
+        12,
+        14,
+        17
+      ],
+      "requests": 8,
+      "note_tokens": 198,
+      "loss": {
+        "1": 14,
+        "3": 32,
+        "10": 95
+      }
+    },
+    "adaptive": {
+      "correct": 20,
+      "missed": [
+        5,
+        18
+      ],
+      "extra": [
+        16,
+        19
+      ],
+      "requests": 12,
+      "note_tokens": 268,
+      "loss": {
+        "1": 4,
+        "3": 8,
+        "10": 22
+      }
+    },
+    "orders": {
+      "20": 24
+    }
+  },
+  {
+    "percent": 100,
+    "semantic": {
+      "correct": 10,
+      "missed": [
+        1,
+        4,
+        5,
+        7,
+        10,
+        11,
+        13,
+        15,
+        23
+      ],
+      "extra": [
+        2,
+        8,
+        12,
+        14,
+        17
+      ],
+      "requests": 8,
+      "note_tokens": 198,
+      "loss": {
+        "1": 14,
+        "3": 32,
+        "10": 95
+      }
+    },
+    "adaptive": {
+      "correct": 20,
+      "missed": [
+        5,
+        18
+      ],
+      "extra": [
+        16,
+        19
+      ],
+      "requests": 12,
+      "note_tokens": 268,
+      "loss": {
+        "1": 4,
+        "3": 8,
+        "10": 22
+      }
+    },
+    "orders": {
+      "20": 24
+    }
+  }
+]
