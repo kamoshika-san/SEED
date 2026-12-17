@@ -3,6 +3,7 @@
   "name": "materials_price",
   "canonical_mul": true,
   "value_join": true,
+  "partial_join": true,
   "examples": [
     [
       [

@@ -1,0 +1,250 @@
+[
+  {
+    "case": "middle",
+    "replacements": 1,
+    "previous": {
+      "status": "incomplete",
+      "verified_on_examples": 0,
+      "approval_plan": false,
+      "enumerated": 20000,
+      "evaluated": 0,
+      "join": {
+        "status": "fallback"
+      },
+      "job_bytes": 40003,
+      "brief_bytes": 89
+    },
+    "hybrid": {
+      "status": "candidate",
+      "verified_on_examples": 1,
+      "approval_plan": true,
+      "enumerated": 0,
+      "evaluated": 1,
+      "join": {
+        "status": "hybrid",
+        "complete": true,
+        "limited": 0,
+        "work": 1366,
+        "head_calls": 1336,
+        "middle_calls": 1336,
+        "tail_calls": 0,
+        "tail_inversions": 1152,
+        "triple_checks": 1,
+        "unknown_middles": 1,
+        "analytic_tails": 333,
+        "ordered_tails": 0,
+        "forward_tails": 0
+      },
+      "job_bytes": 40002,
+      "brief_bytes": 255,
+      "held_out_passed": 160,
+      "held_out_total": 160
+    }
+  },
+  {
+    "case": "tail",
+    "replacements": 1,
+    "previous": {
+      "status": "incomplete",
+      "verified_on_examples": 0,
+      "approval_plan": false,
+      "enumerated": 20000,
+      "evaluated": 0,
+      "join": {
+        "status": "fallback"
+      },
+      "job_bytes": 40003,
+      "brief_bytes": 89
+    },
+    "hybrid": {
+      "status": "candidate",
+      "verified_on_examples": 1,
+      "approval_plan": true,
+      "enumerated": 0,
+      "evaluated": 1,
+      "join": {
+        "status": "hybrid",
+        "complete": true,
+        "limited": 0,
+        "work": 1032,
+        "head_calls": 1336,
+        "middle_calls": 0,
+        "tail_calls": 18,
+        "tail_inversions": 1149,
+        "triple_checks": 1,
+        "unknown_middles": 0,
+        "analytic_tails": 332,
+        "ordered_tails": 1,
+        "forward_tails": 0
+      },
+      "job_bytes": 40002,
+      "brief_bytes": 255,
+      "held_out_passed": 160,
+      "held_out_total": 160
+    }
+  },
+  {
+    "case": "mixed",
+    "replacements": 10,
+    "previous": {
+      "status": "incomplete",
+      "verified_on_examples": 0,
+      "approval_plan": false,
+      "enumerated": 20000,
+      "evaluated": 0,
+      "join": {
+        "status": "fallback"
+      },
+      "job_bytes": 40003,
+      "brief_bytes": 89
+    },
+    "hybrid": {
+      "status": "candidate",
+      "verified_on_examples": 1,
+      "approval_plan": true,
+      "enumerated": 0,
+      "evaluated": 1,
+      "join": {
+        "status": "hybrid",
+        "complete": true,
+        "limited": 0,
+        "work": 2702,
+        "head_calls": 1336,
+        "middle_calls": 6680,
+        "tail_calls": 95,
+        "tail_inversions": 1140,
+        "triple_checks": 1,
+        "unknown_middles": 5,
+        "analytic_tails": 328,
+        "ordered_tails": 5,
+        "forward_tails": 0
+      },
+      "job_bytes": 40002,
+      "brief_bytes": 255,
+      "held_out_passed": 160,
+      "held_out_total": 160
+    }
+  },
+  {
+    "case": "mixed",
+    "replacements": 100,
+    "previous": {
+      "status": "incomplete",
+      "verified_on_examples": 0,
+      "approval_plan": false,
+      "enumerated": 20000,
+      "evaluated": 0,
+      "join": {
+        "status": "fallback"
+      },
+      "job_bytes": 40003,
+      "brief_bytes": 89
+    },
+    "hybrid": {
+      "status": "candidate",
+      "verified_on_examples": 1,
+      "approval_plan": true,
+      "enumerated": 0,
+      "evaluated": 1,
+      "join": {
+        "status": "hybrid",
+        "complete": true,
+        "limited": 0,
+        "work": 17728,
+        "head_calls": 1336,
+        "middle_calls": 66800,
+        "tail_calls": 950,
+        "tail_inversions": 1029,
+        "triple_checks": 1,
+        "unknown_middles": 50,
+        "analytic_tails": 283,
+        "ordered_tails": 50,
+        "forward_tails": 0
+      },
+      "job_bytes": 40002,
+      "brief_bytes": 255,
+      "held_out_passed": 160,
+      "held_out_total": 160
+    }
+  },
+  {
+    "case": "nonmonotonic",
+    "replacements": 1,
+    "previous": {
+      "status": "incomplete",
+      "verified_on_examples": 0,
+      "approval_plan": false,
+      "enumerated": 20000,
+      "evaluated": 0,
+      "join": {
+        "status": "fallback"
+      },
+      "job_bytes": 40003,
+      "brief_bytes": 89
+    },
+    "hybrid": {
+      "status": "incomplete",
+      "verified_on_examples": 1,
+      "approval_plan": false,
+      "enumerated": 0,
+      "evaluated": 1,
+      "join": {
+        "status": "hybrid",
+        "complete": false,
+        "limited": 0,
+        "work": 20000,
+        "head_calls": 1336,
+        "middle_calls": 0,
+        "tail_calls": 18969,
+        "tail_inversions": 1148,
+        "triple_checks": 1,
+        "unknown_middles": 0,
+        "analytic_tails": 332,
+        "ordered_tails": 0,
+        "forward_tails": 1
+      },
+      "job_bytes": 40002,
+      "brief_bytes": 116
+    }
+  },
+  {
+    "case": "middle",
+    "replacements": 100,
+    "previous": {
+      "status": "incomplete",
+      "verified_on_examples": 0,
+      "approval_plan": false,
+      "enumerated": 20000,
+      "evaluated": 0,
+      "join": {
+        "status": "fallback"
+      },
+      "job_bytes": 40003,
+      "brief_bytes": 89
+    },
+    "hybrid": {
+      "status": "incomplete",
+      "verified_on_examples": 1,
+      "approval_plan": false,
+      "enumerated": 0,
+      "evaluated": 1,
+      "join": {
+        "status": "hybrid",
+        "complete": false,
+        "limited": 0,
+        "work": 20000,
+        "head_calls": 1336,
+        "middle_calls": 75872,
+        "tail_calls": 0,
+        "tail_inversions": 1152,
+        "triple_checks": 1,
+        "unknown_middles": 100,
+        "analytic_tails": 333,
+        "ordered_tails": 0,
+        "forward_tails": 0
+      },
+      "job_bytes": 40002,
+      "brief_bytes": 116
+    }
+  }
+]

@@ -5,6 +5,7 @@ from discovery import key, validate
 from seed import run
 from type_scope import partitions
 from value_join import accelerator
+from hybrid_join import search_hybrid
 
 
 def is_plain_product(fn):
@@ -20,7 +21,7 @@ def is_plain_product(fn):
 
 
 def synth(lib, cases, checks=None, *, refs=None, depth=3, limit=20000,
-          budget=10000, select=None, apply_as=None, capture=None, canonical_mul=False, typed=None, value_join=False):
+          budget=10000, select=None, apply_as=None, capture=None, canonical_mul=False, typed=None, value_join=False, partial_join=False):
     from library import digest, link, snapshot
     if not 1 <= depth <= 5 or limit < 1 or budget < 1:
         raise ValueError('use 1 to 5 calls and positive limits')
@@ -88,13 +89,14 @@ def synth(lib, cases, checks=None, *, refs=None, depth=3, limit=20000,
                 return False
         return True
 
-    fast = accelerator(graph,port_types,input_types,target,tests,limit,budget) if (
+    engine = search_hybrid if partial_join else accelerator
+    fast = engine(graph,port_types,input_types,target,tests,limit,budget) if (
         value_join and typed is not None and depth >= 3) else None
     if value_join:
         result['value_join'] = {'status':'fallback'}
     if fast is not None:
         triples, counters = fast
-        result['value_join'] = dict(status='exact', **counters)
+        result['value_join'] = dict(status='hybrid' if partial_join else 'exact', **counters)
         result['limited'] += counters['limited']
         result['complete'] = counters['complete']
         for head,middle,tail,indices,unit in triples:

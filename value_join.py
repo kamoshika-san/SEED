@@ -62,8 +62,8 @@ def centered(values):
     return tuple(v-values[0] for v in values[1:])
 
 
-def accelerator(graph,ports,inputs,target,tests,limit,budget):
-    """Return (alias triples, counters) or None if the entire shape isn't proven."""
+def pipeline_shape(ports,inputs,target,tests):
+    """Recognize the shared three-layer topology, independently of bodies."""
     if (len(inputs)!=3 or len(set(inputs))!=3 or target in inputs or not tests
             or any(any(type(x) is not int for x in args)
                    or type(json.loads(expected)) is not int for args,expected in tests)):
@@ -90,6 +90,16 @@ def accelerator(graph,ports,inputs,target,tests,limit,budget):
             or any(kinds!=root_kinds for _,kinds in heads)):
         return None
 
+    return heads,middle,tails,tuple(inputs.index(t) for t in root_kinds),inputs.index(unit)
+
+
+def accelerator(graph,ports,inputs,target,tests,limit,budget):
+    """Return (alias triples, counters) or None if the entire shape isn't proven."""
+    shape=pipeline_shape(ports,inputs,target,tests)
+    if shape is None:
+        return None
+    heads,middle,tails,read_indices,unit_index=shape
+
     # The three layers are exact, not a ranking heuristic. All middle/tail
     # bodies must match the algebra; one unsupported body triggers fallback.
     offsets={alias:product_offset(graph,alias) for alias,_ in middle}
@@ -97,8 +107,6 @@ def accelerator(graph,ports,inputs,target,tests,limit,budget):
     if any(v is None for v in (*offsets.values(),*tail_params.values())):
         return None
 
-    read_indices=tuple(inputs.index(t) for t in root_kinds)
-    unit_index=inputs.index(unit)
     rows=[(tuple(args[i] for i in read_indices),args[unit_index],json.loads(y))
           for args,y in tests]
     stats=dict(work=0,head_calls=0,tail_inversions=0,triple_checks=0,limited=0,complete=True)
