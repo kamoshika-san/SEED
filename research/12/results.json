@@ -1,0 +1,83 @@
+[
+  {
+    "policy": "first",
+    "n": 8,
+    "first_input": 1,
+    "identified": 8,
+    "mean_questions": 4.375,
+    "max_questions": 7,
+    "histogram": {
+      "1": 1,
+      "2": 1,
+      "3": 1,
+      "4": 1,
+      "5": 1,
+      "6": 1,
+      "7": 2
+    },
+    "mean_question_runs": 15.375
+  },
+  {
+    "policy": "information",
+    "n": 8,
+    "first_input": 4,
+    "identified": 8,
+    "mean_questions": 3.0,
+    "max_questions": 3,
+    "histogram": {
+      "3": 8
+    },
+    "mean_question_runs": 14.0
+  },
+  {
+    "policy": "first",
+    "n": 16,
+    "first_input": 1,
+    "identified": 16,
+    "mean_questions": 8.4375,
+    "max_questions": 15,
+    "histogram": {
+      "1": 1,
+      "2": 1,
+      "3": 1,
+      "4": 1,
+      "5": 1,
+      "6": 1,
+      "7": 1,
+      "8": 1,
+      "9": 1,
+      "10": 1,
+      "11": 1,
+      "12": 1,
+      "13": 1,
+      "14": 1,
+      "15": 2
+    },
+    "mean_question_runs": 51.4375
+  },
+  {
+    "policy": "information",
+    "n": 16,
+    "first_input": 8,
+    "identified": 16,
+    "mean_questions": 4.0,
+    "max_questions": 4,
+    "histogram": {
+      "4": 16
+    },
+    "mean_question_runs": 30.0
+  },
+  {
+    "policy": "information",
+    "n": 100,
+    "first_input": 50,
+    "identified": 100,
+    "mean_questions": 6.72,
+    "max_questions": 7,
+    "histogram": {
+      "6": 28,
+      "7": 72
+    },
+    "mean_question_runs": 198.4
+  }
+]
