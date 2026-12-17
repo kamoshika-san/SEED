@@ -33,6 +33,23 @@ def validate(cases):
     return arity, list(unique.values())
 
 
+def incompatible_args(fn, args):
+    """Recognize a few unconditional incompatible input shapes, not runtime faults."""
+    if fn['entry'] != 0 or len(fn['nodes']) != 1:
+        return False
+    _, tag, expr = fn['nodes'][0]
+    if tag != 'return' or len(expr) != 3:
+        return False
+    op, a, b = expr
+    if a[0]=='read' and b[0]=='const' and type(b[1]) is int and a[1] in fn['params']:
+        value = args[fn['params'].index(a[1])]
+        if op=='getitem':
+            return type(value) is not list
+        if op in ('add','sub','floordiv','mod'):
+            return type(value) is list
+    return False
+
+
 def find(lib, cases, *, history=False, budget=100000, refs=None):
     arity, tests = validate(cases)
     if budget <= 0:
@@ -49,13 +66,16 @@ def find(lib, cases, *, history=False, budget=100000, refs=None):
         for ref in refs:
             groups.setdefault(lib.resolve(ref), []).append(ref)
     matches, errors = [], []
-    skipped = calls = 0
+    skipped = calls = skipped_domain = 0
     for uid, refs in groups.items():
         index = None
         try:
             graph = lib.get(uid)['graph']
             if len(graph['f0']['params']) != arity:
                 skipped += 1
+                continue
+            if any(incompatible_args(graph['f0'],args) for args,_ in tests):
+                skipped_domain += 1
                 continue
             for index, (args, expected) in enumerate(tests):
                 calls += 1
@@ -72,4 +92,5 @@ def find(lib, cases, *, history=False, budget=100000, refs=None):
             errors.append(dict(refs=refs, case=index, error=type(e).__name__, detail=str(e)))
     return dict(matches=matches, errors=errors, complete=not errors,
                 stats=dict(objects=len(groups), skipped_arity=skipped,
-                           distinct_cases=len(tests), calls=calls))
+                           distinct_cases=len(tests), calls=calls,
+                           skipped_domain=skipped_domain))

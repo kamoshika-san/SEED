@@ -1,0 +1,103 @@
+{
+  "schema": "seed-job-1",
+  "name": "materials_price",
+  "canonical_mul": true,
+  "examples": [
+    [
+      [
+        21,
+        10,
+        500
+      ],
+      1650
+    ],
+    [
+      [
+        30,
+        10,
+        137
+      ],
+      452
+    ],
+    [
+      [
+        5,
+        8,
+        99
+      ],
+      108
+    ],
+    [
+      [
+        31,
+        7,
+        33
+      ],
+      181
+    ]
+  ],
+  "checks": [
+    [
+      [
+        0,
+        3,
+        51
+      ],
+      0
+    ],
+    [
+      [
+        1,
+        1,
+        19
+      ],
+      20
+    ],
+    [
+      [
+        37,
+        6,
+        127
+      ],
+      977
+    ],
+    [
+      [
+        11,
+        10,
+        5
+      ],
+      11
+    ]
+  ],
+  "types": {
+    "inputs": [
+      "Quantity",
+      "PackSize",
+      "UnitYen"
+    ],
+    "output": "GrossYen",
+    "functions": {
+      "bags@1": [
+        [
+          "Quantity",
+          "PackSize"
+        ],
+        "Packs"
+      ],
+      "cost@1": [
+        [
+          "Packs",
+          "UnitYen"
+        ],
+        "NetYen"
+      ],
+      "tax@1": [
+        [
+          "NetYen"
+        ],
+        "GrossYen"
+      ]
+    }
+  }
+}
