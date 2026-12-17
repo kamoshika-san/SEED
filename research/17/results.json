@@ -1,0 +1,361 @@
+{
+  "source": {
+    "args": [
+      31
+    ],
+    "expected": 90,
+    "actual": 93
+  },
+  "cold": [
+    0,
+    -1,
+    1
+  ],
+  "learned": [
+    1,
+    0,
+    -1
+  ],
+  "budgets": {
+    "1": {
+      "cold": {
+        "detected": 5,
+        "false_rejections": 0,
+        "incomplete": 15,
+        "runs": 20,
+        "by_task": {
+          "parking": [
+            "edge"
+          ],
+          "shipping": [
+            "edge"
+          ],
+          "coupon": [
+            "edge"
+          ],
+          "inventory": [
+            "edge"
+          ],
+          "overtime": [
+            "edge"
+          ]
+        }
+      },
+      "plus_one": {
+        "detected": 4,
+        "false_rejections": 0,
+        "incomplete": 16,
+        "runs": 20,
+        "by_task": {
+          "parking": [
+            "missing"
+          ],
+          "shipping": [],
+          "coupon": [
+            "missing"
+          ],
+          "inventory": [
+            "missing"
+          ],
+          "overtime": [
+            "missing"
+          ]
+        }
+      },
+      "outward": {
+        "detected": 5,
+        "false_rejections": 0,
+        "incomplete": 15,
+        "runs": 20,
+        "by_task": {
+          "parking": [
+            "missing"
+          ],
+          "shipping": [
+            "missing"
+          ],
+          "coupon": [
+            "missing"
+          ],
+          "inventory": [
+            "missing"
+          ],
+          "overtime": [
+            "missing"
+          ]
+        }
+      },
+      "learned": {
+        "detected": 5,
+        "false_rejections": 0,
+        "incomplete": 15,
+        "runs": 20,
+        "by_task": {
+          "parking": [
+            "missing"
+          ],
+          "shipping": [
+            "missing"
+          ],
+          "coupon": [
+            "missing"
+          ],
+          "inventory": [
+            "missing"
+          ],
+          "overtime": [
+            "missing"
+          ]
+        }
+      }
+    },
+    "3": {
+      "cold": {
+        "detected": 10,
+        "false_rejections": 0,
+        "incomplete": 10,
+        "runs": 50,
+        "by_task": {
+          "parking": [
+            "missing",
+            "edge"
+          ],
+          "shipping": [
+            "missing",
+            "edge"
+          ],
+          "coupon": [
+            "missing",
+            "edge"
+          ],
+          "inventory": [
+            "missing",
+            "edge"
+          ],
+          "overtime": [
+            "missing",
+            "edge"
+          ]
+        }
+      },
+      "plus_one": {
+        "detected": 10,
+        "false_rejections": 0,
+        "incomplete": 10,
+        "runs": 47,
+        "by_task": {
+          "parking": [
+            "missing",
+            "edge"
+          ],
+          "shipping": [
+            "missing",
+            "edge"
+          ],
+          "coupon": [
+            "missing",
+            "edge"
+          ],
+          "inventory": [
+            "missing",
+            "edge"
+          ],
+          "overtime": [
+            "missing",
+            "edge"
+          ]
+        }
+      },
+      "outward": {
+        "detected": 10,
+        "false_rejections": 0,
+        "incomplete": 10,
+        "runs": 45,
+        "by_task": {
+          "parking": [
+            "missing",
+            "edge"
+          ],
+          "shipping": [
+            "missing",
+            "edge"
+          ],
+          "coupon": [
+            "missing",
+            "edge"
+          ],
+          "inventory": [
+            "missing",
+            "edge"
+          ],
+          "overtime": [
+            "missing",
+            "edge"
+          ]
+        }
+      },
+      "learned": {
+        "detected": 10,
+        "false_rejections": 0,
+        "incomplete": 10,
+        "runs": 45,
+        "by_task": {
+          "parking": [
+            "missing",
+            "edge"
+          ],
+          "shipping": [
+            "missing",
+            "edge"
+          ],
+          "coupon": [
+            "missing",
+            "edge"
+          ],
+          "inventory": [
+            "missing",
+            "edge"
+          ],
+          "overtime": [
+            "missing",
+            "edge"
+          ]
+        }
+      }
+    },
+    "41": {
+      "cold": {
+        "detected": 15,
+        "false_rejections": 0,
+        "incomplete": 0,
+        "runs": 255,
+        "by_task": {
+          "parking": [
+            "missing",
+            "edge",
+            "far"
+          ],
+          "shipping": [
+            "missing",
+            "edge",
+            "far"
+          ],
+          "coupon": [
+            "missing",
+            "edge",
+            "far"
+          ],
+          "inventory": [
+            "missing",
+            "edge",
+            "far"
+          ],
+          "overtime": [
+            "missing",
+            "edge",
+            "far"
+          ]
+        }
+      },
+      "plus_one": {
+        "detected": 15,
+        "false_rejections": 0,
+        "incomplete": 0,
+        "runs": 252,
+        "by_task": {
+          "parking": [
+            "missing",
+            "edge",
+            "far"
+          ],
+          "shipping": [
+            "missing",
+            "edge",
+            "far"
+          ],
+          "coupon": [
+            "missing",
+            "edge",
+            "far"
+          ],
+          "inventory": [
+            "missing",
+            "edge",
+            "far"
+          ],
+          "overtime": [
+            "missing",
+            "edge",
+            "far"
+          ]
+        }
+      },
+      "outward": {
+        "detected": 15,
+        "false_rejections": 0,
+        "incomplete": 0,
+        "runs": 250,
+        "by_task": {
+          "parking": [
+            "missing",
+            "edge",
+            "far"
+          ],
+          "shipping": [
+            "missing",
+            "edge",
+            "far"
+          ],
+          "coupon": [
+            "missing",
+            "edge",
+            "far"
+          ],
+          "inventory": [
+            "missing",
+            "edge",
+            "far"
+          ],
+          "overtime": [
+            "missing",
+            "edge",
+            "far"
+          ]
+        }
+      },
+      "learned": {
+        "detected": 15,
+        "false_rejections": 0,
+        "incomplete": 0,
+        "runs": 250,
+        "by_task": {
+          "parking": [
+            "missing",
+            "edge",
+            "far"
+          ],
+          "shipping": [
+            "missing",
+            "edge",
+            "far"
+          ],
+          "coupon": [
+            "missing",
+            "edge",
+            "far"
+          ],
+          "inventory": [
+            "missing",
+            "edge",
+            "far"
+          ],
+          "overtime": [
+            "missing",
+            "edge",
+            "far"
+          ]
+        }
+      }
+    }
+  }
+}
