@@ -1,0 +1,155 @@
+{
+  "code": {
+    "runs": [
+      {
+        "input": 270,
+        "output": 79,
+        "scores": {
+          "A": {
+            "passed": true,
+            "errors": 0
+          },
+          "B": {
+            "passed": true,
+            "errors": 0
+          },
+          "C": {
+            "passed": true,
+            "errors": 0
+          },
+          "D": {
+            "passed": true,
+            "errors": 0
+          }
+        }
+      },
+      {
+        "input": 270,
+        "output": 79,
+        "scores": {
+          "A": {
+            "passed": true,
+            "errors": 0
+          },
+          "B": {
+            "passed": true,
+            "errors": 0
+          },
+          "C": {
+            "passed": true,
+            "errors": 0
+          },
+          "D": {
+            "passed": true,
+            "errors": 0
+          }
+        }
+      }
+    ],
+    "passed": 8,
+    "total": 698,
+    "per_pass": 87.25
+  },
+  "verified": {
+    "runs": [
+      {
+        "input": 299,
+        "output": 80,
+        "scores": {
+          "A": {
+            "passed": true,
+            "errors": 0
+          },
+          "B": {
+            "passed": true,
+            "errors": 0
+          },
+          "C": {
+            "passed": true,
+            "errors": 0
+          },
+          "D": {
+            "passed": true,
+            "errors": 0
+          }
+        }
+      },
+      {
+        "input": 299,
+        "output": 80,
+        "scores": {
+          "A": {
+            "passed": true,
+            "errors": 0
+          },
+          "B": {
+            "passed": true,
+            "errors": 0
+          },
+          "C": {
+            "passed": true,
+            "errors": 0
+          },
+          "D": {
+            "passed": true,
+            "errors": 0
+          }
+        }
+      }
+    ],
+    "passed": 8,
+    "total": 758,
+    "per_pass": 94.75
+  },
+  "failures": {
+    "runs": [
+      {
+        "input": 355,
+        "output": 80,
+        "scores": {
+          "A": {
+            "passed": true,
+            "errors": 0
+          },
+          "B": {
+            "passed": true,
+            "errors": 0
+          },
+          "C": {
+            "passed": true,
+            "errors": 0
+          },
+          "D": {
+            "passed": true,
+            "errors": 0
+          }
+        }
+      },
+      {
+        "input": 355,
+        "output": 79,
+        "scores": {
+          "A": {
+            "passed": true,
+            "errors": 0
+          },
+          "B": {
+            "passed": true,
+            "errors": 0
+          },
+          "C": {
+            "passed": true,
+            "errors": 0
+          },
+          "D": {
+            "passed": true,
+            "errors": 0
+          }
+        }
+      }
+    ],
+    "passed": 8,
+    "total": 869,
+    "per_pass": 108.625
+  }
+}

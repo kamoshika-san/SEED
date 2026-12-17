@@ -1,0 +1,75 @@
+{
+  "code": {
+    "prompt_tokens": 270,
+    "detected": [],
+    "missed": [
+      "machine-1",
+      "machine-2",
+      "machine-3",
+      "price-1",
+      "price-2",
+      "price-3",
+      "gross-1",
+      "gross-2",
+      "gross-3"
+    ],
+    "clean": [
+      "machine-0",
+      "price-0",
+      "gross-0"
+    ]
+  },
+  "verified": {
+    "prompt_tokens": 299,
+    "detected": [
+      "machine-1",
+      "price-1",
+      "price-2",
+      "gross-1",
+      "gross-3"
+    ],
+    "missed": [
+      "machine-2",
+      "machine-3",
+      "price-3",
+      "gross-2"
+    ],
+    "clean": [
+      "machine-0",
+      "price-0",
+      "gross-0"
+    ]
+  },
+  "failures": {
+    "prompt_tokens": 355,
+    "detected": [
+      "machine-1",
+      "machine-2",
+      "price-1",
+      "price-2",
+      "gross-1",
+      "gross-3"
+    ],
+    "missed": [
+      "machine-3",
+      "price-3",
+      "gross-2"
+    ],
+    "clean": [
+      "machine-0",
+      "price-0",
+      "gross-0"
+    ]
+  },
+  "equal_count_control": {
+    "combinations": 2904,
+    "distribution": {
+      "5": 640,
+      "6": 1184,
+      "7": 810,
+      "8": 243,
+      "9": 27
+    },
+    "mean_detected": "1651/264"
+  }
+}

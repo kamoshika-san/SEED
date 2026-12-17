@@ -1,0 +1,22 @@
+{
+  "id": "estimate-v1",
+  "operation": "laser quote in integer yen",
+  "scope": "legacy estimate only",
+  "preconditions": "nonnegative integers, margin m<10000",
+  "code": [
+    "up(x,y)=(x+y-1)//y",
+    "machine(t,r)=up(t*r,60)",
+    "price(c,m)=up(c*10000,10000-m)",
+    "gross(p,b)=p+p*b//10000"
+  ],
+  "verified": [
+    "machine(1,61)=2",
+    "price(101,2500)=135",
+    "gross(19,1000)=20"
+  ],
+  "failed": [
+    "rounding 61/60 before multiplying by 2 charged 4 instead of 3",
+    "adding 25% to cost 100 gave 125 instead of price 134",
+    "rounding tax up on 19 at 10% gave 21 instead of 20"
+  ]
+}
