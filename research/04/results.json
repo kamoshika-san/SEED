@@ -1,0 +1,107 @@
+{
+  "encoding": "o200k_base",
+  "previous_python": {
+    "trials": 6,
+    "passed": 6,
+    "first_passed": 6,
+    "turns": 6,
+    "input_tokens": 848,
+    "output_tokens": 89,
+    "visible_tokens": 937,
+    "visible_tokens_per_pass": 156.17
+  },
+  "previous_seed": {
+    "trials": 6,
+    "passed": 6,
+    "first_passed": 3,
+    "turns": 10,
+    "input_tokens": 1229,
+    "output_tokens": 76,
+    "visible_tokens": 1305,
+    "visible_tokens_per_pass": 217.5
+  },
+  "tuned_seed": {
+    "trials": 6,
+    "passed": 6,
+    "first_passed": 6,
+    "turns": 6,
+    "input_tokens": 892,
+    "output_tokens": 44,
+    "visible_tokens": 936,
+    "visible_tokens_per_pass": 156.0
+  },
+  "trials": [
+    {
+      "task": "lookup",
+      "repeat": 1,
+      "status": "candidate",
+      "hidden_passes": 80,
+      "hidden_total": 80,
+      "tokens_in": 144,
+      "tokens_out": 7,
+      "engine": null
+    },
+    {
+      "task": "repair",
+      "repeat": 1,
+      "status": "candidate",
+      "hidden_passes": 80,
+      "hidden_total": 80,
+      "tokens_in": 132,
+      "tokens_out": 5,
+      "engine": null
+    },
+    {
+      "task": "compose",
+      "repeat": 1,
+      "status": "candidate",
+      "hidden_passes": 80,
+      "hidden_total": 80,
+      "tokens_in": 170,
+      "tokens_out": 10,
+      "engine": {
+        "legacy_candidates": 2,
+        "legacy_evaluated": 4725,
+        "tuned_candidates": 1,
+        "tuned_evaluated": 2646,
+        "tuned_enumerated": 3243
+      }
+    },
+    {
+      "task": "lookup",
+      "repeat": 2,
+      "status": "candidate",
+      "hidden_passes": 80,
+      "hidden_total": 80,
+      "tokens_in": 144,
+      "tokens_out": 7,
+      "engine": null
+    },
+    {
+      "task": "repair",
+      "repeat": 2,
+      "status": "candidate",
+      "hidden_passes": 80,
+      "hidden_total": 80,
+      "tokens_in": 132,
+      "tokens_out": 5,
+      "engine": null
+    },
+    {
+      "task": "compose",
+      "repeat": 2,
+      "status": "candidate",
+      "hidden_passes": 80,
+      "hidden_total": 80,
+      "tokens_in": 170,
+      "tokens_out": 10,
+      "engine": {
+        "legacy_candidates": 2,
+        "legacy_evaluated": 4725,
+        "tuned_candidates": 1,
+        "tuned_evaluated": 2646,
+        "tuned_enumerated": 3243
+      }
+    }
+  ]
+}

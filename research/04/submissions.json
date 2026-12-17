@@ -1,0 +1,8 @@
+[
+  {"task":"lookup","repeat":1,"submission":"{\"use\":[\"spare\"]}"},
+  {"task":"repair","repeat":1,"submission":"{\"repair\":\"broken\"}"},
+  {"task":"compose","repeat":1,"submission":"{\"use\":[\"bags\",\"cost\",\"tax\"]}"},
+  {"task":"lookup","repeat":2,"submission":"{\"use\":[\"spare\"]}"},
+  {"task":"repair","repeat":2,"submission":"{\"repair\":\"broken\"}"},
+  {"task":"compose","repeat":2,"submission":"{\"use\":[\"bags\",\"cost\",\"tax\"]}"}
+]

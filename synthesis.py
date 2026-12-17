@@ -17,8 +17,20 @@ def partitions(total, slots):
                 yield (i, *rest)
 
 
+def is_plain_product(fn):
+    """Only a verified return of its two arguments' product is symmetric here."""
+    params = fn['params']
+    nodes = fn['nodes']
+    if len(params) != 2 or fn['entry'] != 0 or len(nodes) != 1:
+        return False
+    first, second = (['read', p] for p in params)
+    expr = nodes[0][2]
+    return nodes[0][1] == 'return' and expr in (
+        ['mul', first, second], ['mul', second, first])
+
+
 def synth(lib, cases, checks=None, *, refs=None, depth=3, limit=20000,
-          budget=10000, select=None, apply_as=None, capture=None):
+          budget=10000, select=None, apply_as=None, capture=None, canonical_mul=False):
     from library import digest, link, snapshot
     if not 1 <= depth <= 5 or limit < 1 or budget < 1:
         raise ValueError('use 1 to 5 calls and positive limits')
@@ -33,6 +45,7 @@ def synth(lib, cases, checks=None, *, refs=None, depth=3, limit=20000,
     if refs is None:
         refs = sorted({v['name'] for v in lib.history('')})
     graph, functions, seen = {}, {}, set()
+    symmetric = set()
     for ref in refs:
         uid = lib.resolve(ref)
         if uid in seen:
@@ -45,12 +58,17 @@ def synth(lib, cases, checks=None, *, refs=None, depth=3, limit=20000,
         if count > 8:
             raise ValueError('use --use to restrict search to functions with <=8 arguments')
         functions[alias] = (ref, uid, count)
+        if canonical_mul and is_plain_product(graph[alias]):
+            symmetric.add(alias)
     params = [f'p{i}' for i in range(arity)]
     graph['root'] = dict(params=params,entry=0,nodes=[[0,'return',None]])
     levels = [[(['read',p], p) for p in params]]
     result = dict(tried=0, complete=True, candidates=[], cases=len(tests),
                   checks=len(extra), functions=len(functions), limited=0)
     found = {}
+    if canonical_mul:
+        result.update(enumerated=0, deduplicated=0)
+    enumerated = 0
 
     def matches(g, root, suite):
         for args, expected in suite:
@@ -66,11 +84,25 @@ def synth(lib, cases, checks=None, *, refs=None, depth=3, limit=20000,
 
     for cost in range(1, depth+1):
         layer = []
+        symmetric_seen = set()
         for alias, (ref, uid, count) in functions.items():
             for sizes in partitions(cost-1, count):
                 for children in product(*(levels[s] for s in sizes)):
-                    if result['tried'] >= limit:
+                    if enumerated >= limit:
                         return dict(result,status='incomplete',complete=False)
+                    enumerated += 1
+                    if canonical_mul:
+                        result['enumerated'] = enumerated
+                    if alias in symmetric and any(x[0][0]=='read' for x in children):
+                        # A parameter read cannot fail. Do not reorder two calls:
+                        # the order in which their errors occur is observable.
+                        children = tuple(sorted(children,
+                            key=lambda child: (child[0][0]=='read', key(child[0]))))
+                        symkey = (alias, key([child[0] for child in children]))
+                        if symkey in symmetric_seen:
+                            result['deduplicated'] += 1
+                            continue
+                        symmetric_seen.add(symkey)
                     result['tried'] += 1
                     expr = ['call', alias, *(deepcopy(child[0]) for child in children)]
                     label = ref+'('+','.join(child[1] for child in children)+')'

@@ -21,6 +21,8 @@ python library.py --db job.db run pack_count 31 10
 - 上限に達したら `incomplete`、検証失敗は `rejected`、探索範囲に解がなければ `need_implementation`。どれも自動登録しない。新規コードをモデルに自動生成させたり、外部サービスにデータを送ったりしない。
 - `--brief` を省くと各段階の詳細も返す。例の一致は未知の入力での正しさを保証しない。時間・メモリの隔離は提供しないので、ローカルで信頼した小さな入力だけを扱う。
 
+AIの短い返答を別のJSONファイルに置く場合は `--instruction` を使う。たとえば `python workflow.py examples/pack-job.json --db job.db --brief --instruction examples/pack-instruction.json`。指示は use、repair、または use と select だけを含められる。ジョブ本体で指定した検証例・登録名は変更できない。指示ファイルを使うと、対象の演算を限定して合成時の重複候補を減らす。従来のジョブで同じ動作を有効にする場合は `"canonical_mul": true` を指定する。
+
 [レーザー加工見積もりの実例](examples/quote/README.md) · [開発計画と残る検証](ROADMAP.md)
 
 ## 入出力例から税込材料費の関数を作る

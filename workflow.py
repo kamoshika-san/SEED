@@ -20,7 +20,7 @@ MAX_REQUEST = 65536
 
 
 def _read_job(data):
-    keys = {'schema', 'name', 'examples', 'checks', 'use', 'repair', 'limits', 'select'}
+    keys = {'schema', 'name', 'examples', 'checks', 'use', 'repair', 'limits', 'select', 'canonical_mul'}
     if not isinstance(data, dict) or set(data) - keys or data.get('schema') != SCHEMA:
         raise ValueError('expected a seed-job-1 object with known fields')
     name = data.get('name')
@@ -42,6 +42,8 @@ def _read_job(data):
     fix = data.get('repair')
     if fix is not None and (not isinstance(fix, str) or not fix or len(fix) > 128):
         raise ValueError('repair must be a function reference')
+    if type(data.get('canonical_mul',False)) is not bool:
+        raise ValueError('canonical_mul must be boolean')
     select = data.get('select')
     if select is not None and (not isinstance(select, str) or not ID.fullmatch(select)):
         raise ValueError('select requires the full candidate id')
@@ -111,8 +113,10 @@ def develop(lib, data, approval=None):
             captured = []
             out = synth(lib, data['examples'], refs=refs, depth=limits['calls'],
                         limit=limits['search'], budget=limits['steps'],
-                        select=select, capture=captured)
-            record('synth', out['status'], tried=out['tried'], candidates=out['candidates'])
+                        select=select, capture=captured,
+                        canonical_mul=data.get('canonical_mul',False))
+            stats = {k:out[k] for k in ('enumerated','deduplicated') if k in out}
+            record('synth', out['status'], tried=out['tried'], candidates=out['candidates'], **stats)
             if out['status'] == 'no_match':
                 return stop('need_implementation', reason='no match in bounded search')
             if out['status'] != 'candidate':
@@ -165,19 +169,43 @@ def brief(result):
     return summary
 
 
+def instruction_job(base, instruction):
+    """Apply a small AI submission to a separate, trusted suite configuration."""
+    if not isinstance(base, dict) or not isinstance(instruction, dict):
+        raise ValueError('job and instruction must be JSON objects')
+    if set(instruction) not in ({'use'}, {'repair'}, {'use','select'}):
+        raise ValueError('instruction must contain use, repair, or use and select')
+    if any(value is None for value in instruction.values()):
+        raise ValueError('instruction fields may not be null')
+    job = dict(base)
+    job.pop('repair', None)
+    job.pop('select', None)
+    job.update(instruction)
+    job['canonical_mul'] = True
+    _read_job(job)
+    return job
+
+
+def read_json(path):
+    with path.open('rb') as f:
+        raw = f.read(MAX_REQUEST + 1)
+    if len(raw) > MAX_REQUEST:
+        raise ValueError('JSON exceeds 64 KiB')
+    return json.loads(raw)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('job', type=Path)
     parser.add_argument('--db', default='~/.seed/library.db')
     parser.add_argument('--approve')
+    parser.add_argument('--instruction', type=Path)
     parser.add_argument('--brief', action='store_true')
     args = parser.parse_args()
     try:
-        with args.job.open('rb') as f:
-            raw = f.read(MAX_REQUEST + 1)
-        if len(raw) > MAX_REQUEST:
-            raise ValueError('job exceeds 64 KiB')
-        job = json.loads(raw)
+        job = read_json(args.job)
+        if args.instruction is not None:
+            job = instruction_job(job,read_json(args.instruction))
         _read_job(job)
         lib = Library(args.db)
         try:
