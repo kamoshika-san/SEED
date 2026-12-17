@@ -1,0 +1,270 @@
+{
+  "fixed": {
+    "library": {
+      "helpers": [
+        "bill@1",
+        "excess@1",
+        "full@1",
+        "net@1",
+        "started@1"
+      ],
+      "input": 574,
+      "output": 150,
+      "total": 724,
+      "prior_input": 590,
+      "strict": 8,
+      "functional": 8,
+      "per_strict": 90.5,
+      "runs": [
+        {
+          "output": 76,
+          "scores": {
+            "A": {
+              "inputs": 121,
+              "errors": 0,
+              "syntax_ok": true
+            },
+            "B": {
+              "inputs": 7161,
+              "errors": 0,
+              "syntax_ok": true
+            },
+            "C": {
+              "inputs": 60701,
+              "errors": 0,
+              "syntax_ok": true
+            },
+            "D": {
+              "inputs": 4221,
+              "errors": 0,
+              "syntax_ok": true
+            }
+          }
+        },
+        {
+          "output": 74,
+          "scores": {
+            "A": {
+              "inputs": 121,
+              "errors": 0,
+              "syntax_ok": true
+            },
+            "B": {
+              "inputs": 7161,
+              "errors": 0,
+              "syntax_ok": true
+            },
+            "C": {
+              "inputs": 60701,
+              "errors": 0,
+              "syntax_ok": true
+            },
+            "D": {
+              "inputs": 4221,
+              "errors": 0,
+              "syntax_ok": true
+            }
+          }
+        }
+      ]
+    },
+    "seed": {
+      "helpers": [
+        "net@1"
+      ],
+      "input": 448,
+      "output": 113,
+      "total": 561,
+      "prior_input": 540,
+      "strict": 8,
+      "functional": 8,
+      "per_strict": 70.125,
+      "runs": [
+        {
+          "output": 57,
+          "scores": {
+            "A": {
+              "inputs": 121,
+              "errors": 0,
+              "syntax_ok": true
+            },
+            "B": {
+              "inputs": 7161,
+              "errors": 0,
+              "syntax_ok": true
+            },
+            "C": {
+              "inputs": 60701,
+              "errors": 0,
+              "syntax_ok": true
+            },
+            "D": {
+              "inputs": 4221,
+              "errors": 0,
+              "syntax_ok": true
+            }
+          }
+        },
+        {
+          "output": 56,
+          "scores": {
+            "A": {
+              "inputs": 121,
+              "errors": 0,
+              "syntax_ok": true
+            },
+            "B": {
+              "inputs": 7161,
+              "errors": 0,
+              "syntax_ok": true
+            },
+            "C": {
+              "inputs": 60701,
+              "errors": 0,
+              "syntax_ok": true
+            },
+            "D": {
+              "inputs": 4221,
+              "errors": 0,
+              "syntax_ok": true
+            }
+          }
+        }
+      ]
+    }
+  },
+  "fresh": {
+    "library": {
+      "helpers": [
+        "bill@1",
+        "excess@1",
+        "full@1",
+        "net@1",
+        "started@1"
+      ],
+      "input": 574,
+      "output": 150,
+      "total": 724,
+      "prior_input": 590,
+      "strict": 8,
+      "functional": 8,
+      "per_strict": 90.5,
+      "runs": [
+        {
+          "output": 76,
+          "scores": {
+            "A": {
+              "inputs": 121,
+              "errors": 0,
+              "syntax_ok": true
+            },
+            "B": {
+              "inputs": 7161,
+              "errors": 0,
+              "syntax_ok": true
+            },
+            "C": {
+              "inputs": 60701,
+              "errors": 0,
+              "syntax_ok": true
+            },
+            "D": {
+              "inputs": 4221,
+              "errors": 0,
+              "syntax_ok": true
+            }
+          }
+        },
+        {
+          "output": 74,
+          "scores": {
+            "A": {
+              "inputs": 121,
+              "errors": 0,
+              "syntax_ok": true
+            },
+            "B": {
+              "inputs": 7161,
+              "errors": 0,
+              "syntax_ok": true
+            },
+            "C": {
+              "inputs": 60701,
+              "errors": 0,
+              "syntax_ok": true
+            },
+            "D": {
+              "inputs": 4221,
+              "errors": 0,
+              "syntax_ok": true
+            }
+          }
+        }
+      ]
+    },
+    "seed": {
+      "helpers": [
+        "net@1"
+      ],
+      "input": 448,
+      "output": 125,
+      "total": 573,
+      "prior_input": 540,
+      "strict": 8,
+      "functional": 8,
+      "per_strict": 71.625,
+      "runs": [
+        {
+          "output": 62,
+          "scores": {
+            "A": {
+              "inputs": 121,
+              "errors": 0,
+              "syntax_ok": true
+            },
+            "B": {
+              "inputs": 7161,
+              "errors": 0,
+              "syntax_ok": true
+            },
+            "C": {
+              "inputs": 60701,
+              "errors": 0,
+              "syntax_ok": true
+            },
+            "D": {
+              "inputs": 4221,
+              "errors": 0,
+              "syntax_ok": true
+            }
+          }
+        },
+        {
+          "output": 63,
+          "scores": {
+            "A": {
+              "inputs": 121,
+              "errors": 0,
+              "syntax_ok": true
+            },
+            "B": {
+              "inputs": 7161,
+              "errors": 0,
+              "syntax_ok": true
+            },
+            "C": {
+              "inputs": 60701,
+              "errors": 0,
+              "syntax_ok": true
+            },
+            "D": {
+              "inputs": 4221,
+              "errors": 0,
+              "syntax_ok": true
+            }
+          }
+        }
+      ]
+    }
+  }
+}
