@@ -1,0 +1,1 @@
+def days(h): return h//24

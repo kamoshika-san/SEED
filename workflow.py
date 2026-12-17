@@ -21,7 +21,7 @@ MAX_REQUEST = 65536
 
 
 def _read_job(data):
-    keys = {'schema', 'name', 'examples', 'checks', 'use', 'repair', 'limits', 'select', 'canonical_mul', 'types', 'value_join', 'partial_join'}
+    keys = {'schema', 'name', 'examples', 'checks', 'use', 'repair', 'limits', 'select', 'canonical_mul', 'types', 'value_join', 'partial_join', 'boundary'}
     if not isinstance(data, dict) or set(data) - keys or data.get('schema') != SCHEMA:
         raise ValueError('expected a seed-job-1 object with known fields')
     name = data.get('name')
@@ -35,6 +35,15 @@ def _read_job(data):
     if n != m or n > 8 or {key(a) for a, _ in cases} & {key(a) for a, _ in checks}:
         raise ValueError('checks need different inputs of the same arity (at most eight)')
     typed = checked_catalog(data['types'],n) if 'types' in data else None
+    if 'boundary' in data:
+        bounds = data['boundary']
+        if (not isinstance(bounds,list) or len(bounds)!=n or n==0
+                or any(not isinstance(pair,list) or len(pair)!=2
+                       or any(type(x) is not int for x in pair) or pair[0]>pair[1]
+                       for pair in bounds)
+                or any(type(x) is not int or not lo<=x<=hi for args,_ in cases+checks
+                       for x,(lo,hi) in zip(args,bounds))):
+            raise ValueError('boundary needs one inclusive integer range per input covering all rows')
     refs = data.get('use')
     if refs is not None:
         if (not isinstance(refs, list) or len(refs) > 32
@@ -78,6 +87,16 @@ def develop(lib, data, approval=None, *, capture=None):
 
     def record(stage, status, **details):
         report['trace'].append(dict(stage=stage, status=status, **details))
+
+    def audit(graph, rivals=None):
+        from boundary import inspect_boundary
+        status, stats, question = inspect_boundary(graph,cases,checks,data['boundary'],
+                                                   limits['steps'],rivals)
+        record('boundary',status,**stats)
+        if question is not None:
+            return stop(status,question=question)
+        if status=='incomplete':
+            return stop(status)
 
     with lib.db:
         lib.db.execute('BEGIN IMMEDIATE' if approval else 'BEGIN')
@@ -155,6 +174,12 @@ def develop(lib, data, approval=None, *, capture=None):
                 if not matches:
                     return stop('selection_invalid')
             if len(matches) > 1:
+                if 'boundary' in data:
+                    rivals = ((lib.get(m['id'])['graph'],'library') for m in matches[1:])
+                    blocked = audit(lib.get(matches[0]['id'])['graph'],rivals)
+                    if blocked:
+                        return blocked
+                    record('find','ambiguous',candidates=matches)
                 return stop('ambiguous')
             if matches:
                 candidate = lib.get(matches[0]['id'])
@@ -200,6 +225,11 @@ def develop(lib, data, approval=None, *, capture=None):
             approval_record['types']=data['types']
             if auto_fingerprint is not None:
                 approval_record['library_types']=auto_fingerprint
+        if 'boundary' in data:
+            blocked = audit(candidate['graph'])
+            if blocked:
+                return blocked
+            approval_record['boundary']=data['boundary']
         plan=digest(approval_record)
         extra = dict(candidate=ident, plan=plan)
         if approval is None:
