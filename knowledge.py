@@ -1,6 +1,7 @@
-"""SEED 2.0 alpha 1. Local knowledge units over pinned SEED snapshots."""
+"""SEED 2.0 alpha 2. Local knowledge units over pinned SEED snapshots."""
 import argparse
 import json
+import re
 import sqlite3
 import sys
 from pathlib import Path
@@ -9,7 +10,7 @@ from time import perf_counter_ns
 from discovery import key, literal, validate
 from library import Library, digest, encode, snapshot
 from seed import run
-from type_scope import checked_signature
+from type_scope import REF, checked_signature
 
 SCHEMA = 'seed-ku-1'
 BUDGET = 10000
@@ -50,6 +51,10 @@ class Knowledge:
               seq INTEGER PRIMARY KEY, id TEXT NOT NULL REFERENCES ku_units(id),
               kind TEXT NOT NULL, ok INTEGER NOT NULL, elapsed_ns INTEGER NOT NULL,
               detail TEXT NOT NULL, created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+            CREATE INDEX IF NOT EXISTS ku_by_id ON ku_versions(id);
+            CREATE INDEX IF NOT EXISTS ku_lookup ON ku_units(
+              json_extract(payload,'$.scope'),json_extract(payload,'$.implementation.signature'),
+              json_extract(payload,'$.meaning'),id);
             CREATE INDEX IF NOT EXISTS ku_events_by_id ON ku_events(id,kind,seq);
         """)
 
@@ -138,6 +143,81 @@ class Knowledge:
                           else 'review_required')
         return info
 
+    def search(self,query,level=1,limit=5,scan=64):
+        """Read one snapshot. A candidate is never an approval."""
+        if (type(level)!=int or level not in range(5) or type(limit)!=int
+                or not 1<=limit<=20 or type(scan)!=int or not 1<=scan<=1024):
+            raise ValueError('invalid disclosure or search budget')
+        allowed = {'scope','signature','meaning','contract','pin','requires','examples'}
+        if (not isinstance(query,dict) or query.keys()-allowed
+                or not {'scope','signature'}<=query.keys()):
+            raise ValueError('expected scope, signature and optional KU filters')
+        sig = query['signature']
+        checked_signature(sig)
+        for field in ('scope','meaning','contract','pin'):
+            if field in query and (not isinstance(query[field],str) or not query[field].strip()):
+                raise ValueError('invalid '+field)
+        requires = query.get('requires',[])
+        if not isinstance(requires,list) or any(not isinstance(x,str) or
+                not re.fullmatch(r'sha256:[0-9a-f]{64}',x) for x in requires):
+            raise ValueError('expected dependency IDs')
+        if 'examples' in query:
+            suite(query['examples'],len(sig[0]))
+        with self.db:
+            self.db.execute('BEGIN')
+            truncated = False
+            if 'pin' in query:
+                pin = query['pin']
+                if not REF.fullmatch(pin):
+                    raise ValueError('expected fixed KU version or ID')
+                rows = [self._read(pin)]
+            else:
+                sql = """SELECT id FROM ku_units
+                    WHERE json_extract(payload,'$.scope')=?
+                    AND json_extract(payload,'$.implementation.signature')=?"""
+                args = [query['scope'],encode(sig)]
+                if 'meaning' in query:
+                    sql += " AND json_extract(payload,'$.meaning')=?"
+                    args.append(query['meaning'])
+                sql += " ORDER BY json_extract(payload,'$.meaning'),id LIMIT ?"
+                ids = self.db.execute(sql,(*args,scan+1)).fetchall()
+                truncated = len(ids)>scan
+                rows = (self._read(uid) for uid, in ids[:scan])
+            items = []
+            count = 0
+            status = 'incomplete'
+            for info,graph in rows:
+                count += 1
+                unit = info['unit']
+                if 'pin' not in query:
+                    latest = self.db.execute('SELECT id FROM ku_versions WHERE name=? '
+                        'ORDER BY v DESC LIMIT 1',(unit['name'],)).fetchone()[0]
+                    if latest!=info['id']:
+                        continue
+                if (unit['implementation']['signature']!=sig
+                        or any(k in query and unit.get(k)!=query[k]
+                               for k in ('scope','meaning','contract'))
+                        or not set(requires).issubset(unit['dependencies'].values())
+                        or self._summary(info)['status']!='tested'):
+                    continue
+                if 'examples' in query and evaluate(graph,query['examples'])['failures']:
+                    continue
+                if len(items)==limit:
+                    break
+                item = dict(id=info['id'],ref=info['ref'],signature=sig)
+                if level>=2:
+                    item.update({k:unit[k] for k in ('meaning','contract','scope') if k in unit})
+                if level>=3:
+                    item.update(graph=graph,tests=unit['tests'])
+                if level==4:
+                    item.update(dependencies=unit['dependencies'],provenance=unit['provenance'],
+                                stats=info['stats'],evidence=self.evidence(info['id']))
+                items.append(item)
+            else:
+                if not truncated:
+                    status = ('none','candidate','ambiguous')[min(2,len(items))]
+            return dict(status=status,scanned=count,items=items if level else [])
+
     def show(self,ref):
         return self._summary(self._read(ref)[0])
 
@@ -183,6 +263,11 @@ def main():
     parser.add_argument('--db',default='~/.seed/library.db')
     sub = parser.add_subparsers(dest='action',required=True)
     sub.add_parser('put').add_argument('file',type=Path)
+    search = sub.add_parser('search')
+    search.add_argument('file',type=Path)
+    search.add_argument('--level',type=int,default=1)
+    search.add_argument('--limit',type=int,default=5)
+    search.add_argument('--scan',type=int,default=64)
     for action in ('show','history','evidence','check','run'):
         cmd = sub.add_parser(action)
         cmd.add_argument('ref')
@@ -193,6 +278,9 @@ def main():
     args = parser.parse_args()
     store = Knowledge(args.db)
     try:
+        if args.action=='search':
+            return store.search(json.loads(args.file.read_text(encoding='utf8')),
+                                args.level,args.limit,args.scan)
         if args.action=='put':
             return store.put(json.loads(args.file.read_text(encoding='utf8')))
         if args.action=='run':
