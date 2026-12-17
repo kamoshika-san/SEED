@@ -21,7 +21,7 @@ MAX_REQUEST = 65536
 
 
 def _read_job(data):
-    keys = {'schema', 'name', 'examples', 'checks', 'use', 'repair', 'limits', 'select', 'canonical_mul', 'types', 'value_join', 'partial_join', 'boundary'}
+    keys = {'schema', 'name', 'examples', 'checks', 'use', 'repair', 'limits', 'select', 'canonical_mul', 'types', 'value_join', 'partial_join', 'boundary', 'question_policy'}
     if not isinstance(data, dict) or set(data) - keys or data.get('schema') != SCHEMA:
         raise ValueError('expected a seed-job-1 object with known fields')
     name = data.get('name')
@@ -35,6 +35,9 @@ def _read_job(data):
     if n != m or n > 8 or {key(a) for a, _ in cases} & {key(a) for a, _ in checks}:
         raise ValueError('checks need different inputs of the same arity (at most eight)')
     typed = checked_catalog(data['types'],n) if 'types' in data else None
+    if 'question_policy' in data and ('boundary' not in data or
+            data['question_policy'] not in ('first','information')):
+        raise ValueError('question_policy needs boundary and must be first or information')
     if 'boundary' in data:
         bounds = data['boundary']
         if (not isinstance(bounds,list) or len(bounds)!=n or n==0
@@ -174,7 +177,16 @@ def develop(lib, data, approval=None, *, capture=None):
                 if not matches:
                     return stop('selection_invalid')
             if len(matches) > 1:
-                if 'boundary' in data:
+                if data.get('question_policy') == 'information':
+                    from questions import choose
+                    status,stats,question = choose(lib,matches,cases,checks,data['boundary'],limits['steps'])
+                    record('questions',status,**stats)
+                    if question:
+                        return stop(status,question=question)
+                    if status=='incomplete':
+                        return stop(status)
+                    record('find','ambiguous',candidates=matches)
+                elif 'boundary' in data:
                     rivals = ((lib.get(m['id'])['graph'],'library') for m in matches[1:])
                     blocked = audit(lib.get(matches[0]['id'])['graph'],rivals)
                     if blocked:

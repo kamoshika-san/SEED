@@ -217,3 +217,23 @@ main で開発し、リリース時に vX.Y.Z タグを付ける。v0.1.0 と v0
 新しいDBでは、24時間単位の日数計算で status が need_example になり、25時間に対する候補 1 と 2 が返る。この時点では承認IDを発行しない。仕様に沿った答えを examples に追加し、同じジョブを再実行する。候補のどちらも誤りなら、正しい値を指定する。
 
 任意の boundary は各引数の整数範囲を両端込みで指定する。既定は検査なし。詳しくは[対象と限界、再現試験](research/11/README.md)を参照。
+
+## 研究12 ｜ 候補を効率よく絞る質問を選ぶ
+
+整数範囲を指定したジョブに `"question_policy": "information"` を追加すると、公開例に一致する登録関数が複数ある場合に、回答から得られる情報量が大きい入力を尋ねる。省略時は従来の方式を使う。
+
+    from library import Library, build, snapshot
+    from workflow import develop
+
+    lib = Library(':memory:')
+    for t in range(1, 9):
+        lib.save(f't{t}', snapshot(build(f'def f(x): return x >= {t}'), 'f'))
+    job = dict(schema='seed-job-1', name='eligible', boundary=[[0, 9]],
+               question_policy='information', examples=[[[0], False], [[8], True]],
+               checks=[[[9], True]])
+    result = develop(lib, job)
+    assert result['status'] == 'need_example'
+    assert result['question']['args'] == [4]
+    lib.db.close()
+
+例えば仕様上 4 が対象外なら、`[[4], false]` を JSON の examples に追加して再実行する。残るしきい値は 5〜8 の4候補。[比較実験と探索の上限](research/12/README.md)
