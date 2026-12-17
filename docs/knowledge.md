@@ -49,3 +49,17 @@ REF はKU名（最新）、名前@版、KUの内容IDのいずれか。関数と
         report = store.check(ku['id'], [[[31, 10], 4]])
         assert report['status'] == 'tested'
         assert store.invoke(ku['id'], [21, 10])['value'] == 3
+
+## α2 ｜ 型と用途から候補を探す
+
+上記の袋数の登録後に実行する。
+
+    python knowledge.py --db ku-demo.db search examples/bags-search.json --level 1
+
+[検索例](../examples/bags-search.json)の scope と signature は必須。meaning と contract は指定時に文字列の完全一致が必要。requires はスナップショット中にすべて含まれるべき依存関数の内容ID配列。examples を指定するとローカルで実行し、不一致を除外する。これは検索用の例で、追加検査として記録しない。信頼済みの小さな入力に限る。SQLite の JSON 関数を使い、初回起動時に既存KUにも索引を作る。
+
+既定は名前ごとの最新版のみ。検査に失敗した版は除外し、古い版に戻らない。pin に KU の name@version または完全な内容IDを明示するとその版だけを調べる。存在しない pin はエラー。他の制約や検査状態は引き続き適用する。
+
+- none は該当なし、candidate は1件、ambiguous は複数。どれも利用承認ではない。
+- --scan は索引で絞った後の検査上限（既定64、最大1024、旧版を含む）。--limit は表示件数（既定5、最大20）。未検査の行や表示しきれない候補がある場合は incomplete。先頭の候補を自動採用しない。順序は意味とIDの辞書順で、適合度順ではない。
+- --level 0 は items を空にしてローカルで状態を確認する。1 はKUのID・版付き名・型、2 は意味・適用範囲・契約、3 は実装グラフ・初期テスト、4 は依存先・出所・集計・全検査記録まで累積して返す。4 は個人情報と出力量に注意。件数上限はトークン上限ではない。外部送信は行わない。

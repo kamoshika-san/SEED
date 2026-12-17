@@ -24,6 +24,65 @@ class KnowledgeTests(unittest.TestCase):
         self.ku = Knowledge(self.path)
         self.addCleanup(self.ku.close)
 
+    def test_search_disclosure(self):
+        self.ku.put(self.spec)
+        q = json.loads((EXAMPLE.parent/'bags-search.json').read_text())
+        before = self.ku.show('packs')
+        fields = set()
+        for level,extra in enumerate(['','id ref signature','scope meaning contract',
+                                      'graph tests','dependencies provenance evidence stats']):
+            fields.update(extra.split())
+            out = self.ku.search(q,level)
+            self.assertEqual(out['status'],'candidate')
+            self.assertEqual(set(out['items'][0]) if level else out['items'],fields if level else [])
+        self.assertEqual(before,self.ku.show('packs'))
+
+    def test_search_revision(self):
+        q = dict(scope=self.spec['scope'],signature=SIG)
+        first = self.ku.put(self.spec)
+        self.ku.put(dict(self.spec,meaning='changed'))
+        self.ku.check('packs',[[[21,10],2]])
+        self.assertEqual(self.ku.search(q)['status'],'none')
+        for pin in (first['id'],first['ref']):
+            self.assertEqual(self.ku.search(dict(q,pin=pin))['status'],'candidate')
+            self.assertEqual(self.ku.search(dict(q,pin=pin,scope='other'))['status'],'none')
+        self.ku.put(dict(self.spec,scope='other'))
+        self.assertEqual(self.ku.search(q)['status'],'none')
+
+    def test_search_filters(self):
+        q = dict(scope=self.spec['scope'],signature=SIG)
+        self.ku.put(self.spec)
+        for change in (dict(scope='other'),dict(signature=[SIG[0],'Money']),
+                       dict(meaning='other'),dict(contract='other'),dict(examples=[[[21,10],2]])):
+            self.assertEqual(self.ku.search(dict(q,**change))['status'],'none')
+        self.assertEqual(self.ku.show('packs')['status'],'tested')
+
+    def test_search_bounds(self):
+        q = dict(scope=self.spec['scope'],signature=SIG)
+        self.ku.put(self.spec)
+        self.ku.put(dict(self.spec,name='other'))
+        self.assertEqual(self.ku.search(q)['status'],'ambiguous')
+        for opts in (dict(limit=1),dict(scan=1)):
+            out = self.ku.search(q,**opts)
+            self.assertEqual(out['status'],'incomplete')
+            self.assertEqual(len(out['items']),1)
+        for change in (dict(pin='packs'),dict(requires=['bags']),dict(extra=True),
+                       dict(examples=[]),dict(signature=None)):
+            with self.assertRaises(ValueError):
+                self.ku.search(dict(q,**change))
+        for opts in (dict(level=True),dict(level=5),dict(scan=0),dict(limit=21)):
+            with self.assertRaises(ValueError):
+                self.ku.search(q,**opts)
+
+    def test_search_dependencies(self):
+        g = build('def inc(x): return x+1\ndef pair(x,y): return inc(x)+y')
+        self.ku.lib.save('pair',snapshot(g,'pair'),SIG)
+        self.ku.put(dict(self.spec,implementation='pair@1',tests=[[[2,3],6]]))
+        q = dict(scope=self.spec['scope'],signature=SIG,requires=[digest(snapshot(g,'inc'))])
+        self.assertEqual(self.ku.search(q)['status'],'candidate')
+        q['requires'].append(self.old['id'])
+        self.assertEqual(self.ku.search(q)['status'],'none')
+
     def test_existing_db(self):
         saved = self.ku.put(self.spec)
         self.assertEqual(self.ku.lib.signature('bags@1')['id'],self.old['id'])

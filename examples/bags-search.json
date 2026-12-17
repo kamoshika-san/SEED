@@ -1,0 +1,6 @@
+{
+  "scope": "レーザー加工見積もり・同一素材の袋買い",
+  "signature": [["Quantity","PackSize"],"Packs"],
+  "meaning": "必要な個数を満たす最小の袋数",
+  "examples": [[[21,10],3]]
+}
