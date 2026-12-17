@@ -1,0 +1,206 @@
+{
+  "totals": {
+    "A": {
+      "first": 4,
+      "passed": 4,
+      "input": 279,
+      "output": 118,
+      "calls": 3,
+      "resent": 575,
+      "total": 397,
+      "per_success": 99.25
+    },
+    "B": {
+      "first": 6,
+      "passed": 6,
+      "input": 407,
+      "output": 97,
+      "calls": 2,
+      "resent": 504,
+      "total": 504,
+      "per_success": 84.0
+    },
+    "C": {
+      "first": 4,
+      "passed": 6,
+      "input": 331,
+      "output": 126,
+      "calls": 3,
+      "resent": 635,
+      "total": 457,
+      "per_success": 76.16666666666667
+    },
+    "D": {
+      "first": 6,
+      "passed": 6,
+      "input": 388,
+      "output": 101,
+      "calls": 3,
+      "resent": 647,
+      "total": 489,
+      "per_success": 81.5
+    }
+  },
+  "runs": {
+    "XA": {
+      "lookup": "",
+      "repair": "",
+      "initial_errors": {
+        "A": 0,
+        "B": 0,
+        "C": 0
+      },
+      "final_errors": {
+        "A": 0,
+        "B": 0,
+        "C": 0
+      },
+      "first": 3,
+      "passed": 3,
+      "calls": 1,
+      "input": 131,
+      "output": 41,
+      "resent": 172
+    },
+    "XB": {
+      "lookup": "",
+      "repair": "",
+      "initial_errors": {
+        "A": 0,
+        "B": 0,
+        "C": 0
+      },
+      "final_errors": {
+        "A": 0,
+        "B": 0,
+        "C": 0
+      },
+      "first": 3,
+      "passed": 3,
+      "calls": 1,
+      "input": 202,
+      "output": 41,
+      "resent": 243
+    },
+    "XC": {
+      "lookup": "",
+      "repair": "",
+      "initial_errors": {
+        "A": 0,
+        "B": 0,
+        "C": 0
+      },
+      "final_errors": {
+        "A": 0,
+        "B": 0,
+        "C": 0
+      },
+      "first": 3,
+      "passed": 3,
+      "calls": 1,
+      "input": 131,
+      "output": 41,
+      "resent": 172
+    },
+    "XD": {
+      "lookup": "",
+      "repair": "",
+      "initial_errors": {
+        "A": 0,
+        "B": 0,
+        "C": 0
+      },
+      "final_errors": {
+        "A": 0,
+        "B": 0,
+        "C": 0
+      },
+      "first": 3,
+      "passed": 3,
+      "calls": 1,
+      "input": 153,
+      "output": 41,
+      "resent": 194
+    },
+    "YD": {
+      "lookup": "ABC",
+      "repair": "",
+      "initial_errors": {
+        "A": 0,
+        "B": 0,
+        "C": 0
+      },
+      "final_errors": {
+        "A": 0,
+        "B": 0,
+        "C": 0
+      },
+      "first": 3,
+      "passed": 3,
+      "calls": 2,
+      "input": 235,
+      "output": 60,
+      "resent": 453
+    },
+    "YC": {
+      "lookup": "",
+      "repair": "AB",
+      "initial_errors": {
+        "A": 1020,
+        "B": 296,
+        "C": 0
+      },
+      "final_errors": {
+        "A": 0,
+        "B": 0,
+        "C": 0
+      },
+      "first": 1,
+      "passed": 3,
+      "calls": 2,
+      "input": 200,
+      "output": 85,
+      "resent": 463
+    },
+    "YB": {
+      "lookup": "",
+      "repair": "",
+      "initial_errors": {
+        "A": 0,
+        "B": 0,
+        "C": 0
+      },
+      "final_errors": {
+        "A": 0,
+        "B": 0,
+        "C": 0
+      },
+      "first": 3,
+      "passed": 3,
+      "calls": 1,
+      "input": 205,
+      "output": 56,
+      "resent": 261
+    },
+    "YA": {
+      "lookup": "",
+      "repair": "AB",
+      "initial_errors": {
+        "A": 1020,
+        "B": 296,
+        "C": 0
+      },
+      "final_errors": {
+        "A": 1020,
+        "B": 316,
+        "C": 0
+      },
+      "first": 1,
+      "passed": 1,
+      "calls": 2,
+      "input": 148,
+      "output": 77,
+      "resent": 403
+    }
+  }
+}
