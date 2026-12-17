@@ -1,0 +1,8 @@
+{
+  "schema":"seed-job-1",
+  "name":"billing_days",
+  "use":["days@1"],
+  "boundary":[[0,120]],
+  "examples":[[[24],1],[[48],2],[[72],3]],
+  "checks":[[[0],0],[[96],4]]
+}

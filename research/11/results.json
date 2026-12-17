@@ -1,0 +1,79 @@
+[
+  {
+    "task": "layout",
+    "held_out": 996,
+    "original": {
+      "status": "candidate",
+      "errors": 0
+    },
+    "guarded": {
+      "status": "candidate",
+      "errors": 0
+    }
+  },
+  {
+    "task": "restock",
+    "held_out": 1599,
+    "original": {
+      "status": "candidate",
+      "errors": 0
+    },
+    "guarded": {
+      "status": "candidate",
+      "errors": 0
+    }
+  },
+  {
+    "task": "time",
+    "held_out": 1030,
+    "original": {
+      "status": "candidate",
+      "errors": 0
+    },
+    "guarded": {
+      "status": "candidate",
+      "errors": 0
+    }
+  },
+  {
+    "task": "minimum",
+    "held_out": 50,
+    "original": {
+      "status": "need_implementation",
+      "errors": null
+    },
+    "guarded": {
+      "status": "need_implementation",
+      "errors": null
+    }
+  },
+  {
+    "task": "overtime",
+    "held_out": 116,
+    "original": {
+      "status": "candidate",
+      "errors": 115
+    },
+    "guarded": {
+      "status": "need_example",
+      "errors": null
+    },
+    "question": {
+      "args": [
+        25
+      ],
+      "kind": "round_up",
+      "outputs": [
+        1,
+        2
+      ]
+    },
+    "oracle_answer": 2,
+    "after_answer": "need_implementation",
+    "with_supplied_component": {
+      "status": "candidate",
+      "held_out": 115,
+      "errors": 0
+    }
+  }
+]
