@@ -1,0 +1,6 @@
+{"A":"machine(t,r)+up(t*(a-s),l)","B":"gross(price(c,m)-min(price(c,m)*d//10000,90),b)","C":"p+q+(p*b+5000)//10000+(q*b+5000)//10000","D":"up((n*u+f)*(10000+m),10000)"}
+{"A":"machine(t,r)+up(t*(a-s),l)","B":"gross(price(c,m)-min(90,price(c,m)*d//10000),b)","C":"p+q+(p*b+5000)//10000+(q*b+5000)//10000","D":"up((n*u+f)*(10000+m),10000)"}
+{"A":"machine(t,r)+up(t*(a-s),l)","B":"gross(price(c,m)-min(90,price(c,m)*d//10000),b)","C":"p+q+(p*b+5000)//10000+(q*b+5000)//10000","D":"up((n*u+f)*(10000+m),10000)"}
+{"A":"machine(t,r)+up(t*(a-s),l)","B":"gross(price(c,m)-min(price(c,m)*d//10000,90),b)","C":"p+q+(p*b+5000)//10000+(q*b+5000)//10000","D":"up((n*u+f)*(10000+m),10000)"}
+{"A":"machine(t,r)+up(t*(a-s),l)","B":"gross(price(c,m)-min(90,price(c,m)*d//10000),b)","C":"p+q+(p*b+5000)//10000+(q*b+5000)//10000","D":"up((n*u+f)*(10000+m),10000)"}
+{"A":"machine(t,r)+up(t*(a-s),l)","B":"gross(price(c,m)-min(price(c,m)*d//10000,90),b)","C":"p+q+(p*b+5000)//10000+(q*b+5000)//10000","D":"up((n*u+f)*(10000+m),10000)"}
