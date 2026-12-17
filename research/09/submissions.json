@@ -1,0 +1,14 @@
+[
+ {"task":"packs","arm":"python","repeat":1,"answers":["{\"code\":\"def answer(n,s,p):\\n    q = bags(n,s)\\n    return tax(cost(q - (q >= 5),p))\"}"]},
+ {"task":"packs","arm":"seed","repeat":1,"answers":["{\"code\":\"def answer(n,s,p):\\n    q = bags(n,s)\\n    if q >= 5:\\n        q = q - 1\\n    return tax(cost(q,p))\"}"]},
+ {"task":"freight","arm":"python","repeat":1,"answers":["{\"code\":\"def answer(w, d, p):\\n    return cost(steps(heaviest(w, d)), p)\\n\"}"]},
+ {"task":"freight","arm":"seed","repeat":1,"answers":["{\"use\":[\"heaviest\",\"steps\",\"cost\"]}"]},
+ {"task":"refund","arm":"python","repeat":1,"answers":["{\"code\":\"def answer(q, p):\\n    return tax(clamp(subtract(cost(q, p), fee(q))))\"}"]},
+ {"task":"refund","arm":"seed","repeat":1,"answers":["{\"code\":\"def answer(q,p):\\n    return tax(clamp(subtract(cost(q,p),fee(q))))\"}"]},
+ {"task":"packs","arm":"python","repeat":2,"answers":["{\"code\":\"def answer(n,s,p):\\n    q = bags(n,s)\\n    return tax(cost(q - (q >= 5),p))\"}"]},
+ {"task":"packs","arm":"seed","repeat":2,"answers":["{\"code\":\"def answer(n,s,p):\\n    q = bags(n,s)\\n    if q >= 5:\\n        q = q - 1\\n    return tax(cost(q,p))\"}"]},
+ {"task":"freight","arm":"python","repeat":2,"answers":["{\"code\":\"def answer(w, d, p):\\n    return cost(steps(heaviest(w, d)), p)\"}"]},
+ {"task":"freight","arm":"seed","repeat":2,"answers":["{\"code\":\"def answer(w,d,p):\\n    return cost(steps(heaviest(w,d)),p)\"}"]},
+ {"task":"refund","arm":"python","repeat":2,"answers":["{\"code\":\"def answer(q, p):\\n    return tax(clamp(subtract(cost(q, p), fee(q))))\"}"]},
+ {"task":"refund","arm":"seed","repeat":2,"answers":["{\"use\":[\"cost\",\"fee\",\"subtract\",\"clamp\",\"tax\"]}"]}
+]
