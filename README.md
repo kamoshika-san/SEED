@@ -1,5 +1,28 @@
-# SEED 0.5.0 ｜入出力例を使った自動修復
+# SEED 0.6.0 ｜既存の関数から新しい関数を合成する
 Python 3.12で確認。追加パッケージ不要。展開先で実行する。下記は新規の lab.db を使う。--db を省くと ~/.seed/library.db がプロジェクトを横断する個人用データベースになる。全コマンドはJSONで応答する。
+
+## 入出力例から税込材料費の関数を作る
+
+空の synth.db に、袋数の切り上げ、金額の乗算、税額の加算という3関数を登録する。例題では税率を10%に固定し、合計額にかかる税の1円未満を切り捨てる。入力は必要な個数、1袋の容量、袋単価の順。容量は正、数量と単価は非負の整数とする。
+
+    python library.py --db synth.db add materials.seed bags
+    python library.py --db synth.db add materials.seed cost
+    python library.py --db synth.db add materials.seed tax
+    python library.py --db synth.db synth --file materials.json
+
+探索用の4例から4,725式を調べ、3回の呼び出しで一致する候補が2件残る。掛け算の引数順だけが異なる。cost の引数を数量、単価の順にした tax(cost(bags(p0,p1),p2)) のIDを指定して別の4例で検証し、保存する。
+
+    python library.py --db synth.db synth --file materials.json --check check_materials.json --select sha256:9983a22e8dbbcdc69b07dfedf6f0f820ad14cadcff3c634b757f1a965bac049a --apply-as price
+    python library.py --db synth.db run price 46 9 145
+
+46個なら6袋、税抜870円、税込957円。個人DBで候補を限定するには --use bags@1 --use cost@1 --use tax@1 を両方の synth コマンドに付ける。保存した関数は依存先を含み、export/import で別DBに移せる。
+
+### 合成範囲と判定
+
+- 指定がなければ各名の最新版を対象に同じIDをまとめる。登録済み関数の引数は最大8個。入力変数と関数呼び出しから式を作る。引数の並べ替え、再利用、未使用を許す。定数は引数なしの関数として登録できる。
+- --calls は式中の総呼び出し数の上限（既定3、1〜5）。登録済み関数内部の呼び出しは数えない。最初に一致した呼び出し数の全候補までを調べる。さらに長い式は比較しない。
+- --limit は試す式数（既定20000）、--budget は式と入力例の組ごとのノード数（既定10000）。例に対する実行エラーは不一致として扱い、探索や実行の上限で判定できない場合は incomplete で保存を止める。候補数は急増するため小さな信頼済みライブラリ向け。時間やメモリ全体の上限はない。
+- status が no_match なら範囲内に一致なし、ambiguous なら複数、candidate なら一意または選択済み。--select は今回の最少呼び出し候補の完全なIDに限る。--apply-as は未使用の名前と重複しない入力の --check が必要。追加検証で不一致なら rejected、登録成功なら registered。例だけで未確認入力の正しさは保証できない。
 
 ## テストから1か所の修正を探す
 
@@ -95,7 +118,7 @@ SQLiteに命令本体と名前別の版履歴を分離して保存。seed-cfg-1 
 
 ## 回帰テスト
     python test.py
-    python -m unittest test_library test_find test_learn test_repair
+    python -m unittest test_library test_find test_learn test_repair test_synth
 
 後者は一時DBを作り、独立プロセスで再利用、版固定、循環呼び出し、重複、移植、不整合の検出などを確認する。
 
@@ -103,4 +126,4 @@ SQLiteに命令本体と名前別の版履歴を分離して保存。seed-cfg-1 
 
 main で開発し、リリース時に vX.Y.Z タグを付ける。v0.1.0 と v0.2.0 は配布済みZIPの内容から履歴を復元した。個人用DBは管理対象外。試作時の比較実験は [research/01](research/01/README.md) に収録した。実験に限り tiktoken が必要。
 
-次の v0.6 では既存命令を組み合わせるプログラム合成を扱う。
+次の v0.7 ではAI向けの開発インターフェースを扱う。

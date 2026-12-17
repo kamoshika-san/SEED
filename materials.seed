@@ -1,0 +1,8 @@
+def bags(n,size):
+    return (n+size-1)//size
+
+def cost(qty,unit):
+    return qty*unit
+
+def tax(amount):
+    return amount+amount//10

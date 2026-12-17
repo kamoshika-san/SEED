@@ -134,8 +134,25 @@ def main():
     s.add_argument('--apply-as',help='save a unique checked result under a new name')
     s.add_argument('--limit',type=int,default=128)
     s.add_argument('--budget',type=int,default=10000)
+    s=sub.add_parser('synth',help='compose existing functions from examples')
+    sources=s.add_mutually_exclusive_group(required=True)
+    sources.add_argument('--file',type=Path)
+    sources.add_argument('--cases')
+    s.add_argument('--check',type=Path)
+    s.add_argument('--use',action='append',help='repeat to restrict to specific refs')
+    s.add_argument('--calls',type=int,default=3)
+    s.add_argument('--limit',type=int,default=20000)
+    s.add_argument('--budget',type=int,default=10000)
+    s.add_argument('--select',help='full ID of a matching composition')
+    s.add_argument('--apply-as',help='save under a new name after validation')
     a=p.parse_args()
     lib=Library(a.db)
+    if a.cmd=='synth':
+        from synthesis import synth
+        data=a.file.read_text(encoding='utf8') if a.file else a.cases
+        checks=json.loads(a.check.read_text(encoding='utf8')) if a.check else None
+        return synth(lib,json.loads(data),checks,refs=a.use,depth=a.calls,limit=a.limit,
+                     budget=a.budget,select=a.select,apply_as=a.apply_as)
     if a.cmd=='repair':
         from repair import repair
         data=a.file.read_text(encoding='utf8') if a.file else a.cases
