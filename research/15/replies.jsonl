@@ -1,0 +1,6 @@
+{"A":"n*w+2*max(0,n-1)","B":"max(0,x-12)//60","C":"(n+(n+4)//5+s-1)//s","D":"(x+4)%7","E":"(x//4)*p*4//5","F":"min(90,3*x)","G":"max(0,n*p-(12 if n>=7 else 0))"}
+{"C":"(n + (n + 4) // 5 + s - 1) // s","D":"(x + 4) % 7","E":"(x // 4) * p * 4 // 5","F":"min(3 * x, 90)","G":"max(0, n * p - 12) if n >= 7 else n * p"}
+{"E":"(x // 4) * p * 4 // 5","G":"max(0, n * p - 12) if n >= 7 else n * p"}
+{"G":"max(0, n*p - (12 if n >= 7 else 0))"}
+{"E":"(x // 4) * p * 4 // 5","F":"min(triple(x), 90)","G":"max(0, n * p - 12) if n >= 7 else n * p"}
+{"F":"min(triple(x), 90)","G":"max(0, n*p - (12 if n >= 7 else 0))"}
