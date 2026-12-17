@@ -1,0 +1,35 @@
+reuse False  A B C D
+area 2 3 3 2 | a*b | a b * | * a b
+tax 5 8 14 5 | a+a*b//100 | a a b * 100 // + | * a b; // @0 100; + a @1
+clamp 7 5 8 7 | min(max(a,b),c) | a b max c min | max a b; min @0 c
+square 6 7 9 6 | (a+b)*(a+b) | a b + a b + * | + a b; * @0 @0
+share 9 12 20 9 | (a+b)*c+(a+b)//2 | a b + c * a b + 2 // + | + a b; * @0 c; // @0 2; + @1 @2
+remainder 3 5 8 3 | a%b+c | a b % c + | % a b; + @0 c
+packs 6 8 14 6 | (a+b-1)//b | a b + 1 - b // | + a b; - @0 1; // @1 b
+cost 9 10 19 9 | ((a+b-1)//b)*c | a b + 1 - b // c * | + a b; - @0 1; // @1 b; * @2 c
+spare 10 12 24 10 | ((a+b-1)//b)*b-a | a b + 1 - b // b * a - | + a b; - @0 1; // @1 b; * @2 b; - @3 a
+limit 10 10 19 10 | min((a+b-1)//b,c) | a b + 1 - b // c min | + a b; - @0 1; // @1 b; min @2 c
+extra 7 10 19 7 | (a+b-1)//b+c | a b + 1 - b // c + | + a b; - @0 1; // @1 b; + @2 c
+double 9 11 20 9 | ((a+b-1)//b)*2 | a b + 1 - b // 2 * | + a b; - @0 1; // @1 b; * @2 2
+Total [83, 101, 177, 83] held out [26, 31, 58, 26]
+reuse True  A B C D
+area 2 3 3 2 | a*b | a b * | * a b
+tax 5 8 14 5 | a+a*b//100 | a a b * 100 // + | * a b; // @0 100; + a @1
+clamp 7 5 8 7 | min(max(a,b),c) | a b max c min | max a b; min @0 c
+square 6 7 9 6 | (a+b)*(a+b) | a b + a b + * | + a b; * @0 @0
+share 9 12 20 9 | (a+b)*c+(a+b)//2 | a b + c * a b + 2 // + | + a b; * @0 c; // @0 2; + @1 @2
+remainder 3 5 8 3 | a%b+c | a b % c + | % a b; + @0 c
+packs 4 3 3 4 | cd(a,b) | a b cd | cd a b
+cost 5 5 8 5 | cd(a,b)*c | a b cd c * | cd a b; * @0 c
+spare 7 7 13 7 | (cd(a,b)*b)-a | a b cd b * a - | cd a b; * @0 b; - @1 a
+limit 7 5 8 7 | min(cd(a,b),c) | a b cd c min | cd a b; min @0 c
+extra 5 5 8 5 | cd(a,b)+c | a b cd c + | cd a b; + @0 c
+double 5 6 9 5 | cd(a,b)*2 | a b cd 2 * | cd a b; * @0 2
+Total [65, 71, 111, 65] held out [17, 16, 25, 17]
+All tests passed
+depth, full Python/RPN/DAG, edit old->new, edit replacement only
+1 [6, 7, 13] 3 1
+4 [18, 19, 43] 3 1
+16 [66, 67, 163] 3 1
+64 [258, 259, 643] 3 1
+Example one-time description 19
