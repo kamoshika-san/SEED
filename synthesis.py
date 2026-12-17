@@ -18,7 +18,7 @@ def partitions(total, slots):
 
 
 def synth(lib, cases, checks=None, *, refs=None, depth=3, limit=20000,
-          budget=10000, select=None, apply_as=None):
+          budget=10000, select=None, apply_as=None, capture=None):
     from library import digest, link, snapshot
     if not 1 <= depth <= 5 or limit < 1 or budget < 1:
         raise ValueError('use 1 to 5 calls and positive limits')
@@ -100,6 +100,8 @@ def synth(lib, cases, checks=None, *, refs=None, depth=3, limit=20000,
     result['selected'] = select
     if not matches(obj['graph'],'f0',tests+extra):
         return dict(result,status='rejected' if result['complete'] else 'incomplete')
+    if capture is not None:
+        capture.append(obj)
     if apply_as is None:
         return dict(result,status='candidate')
     with lib.db:

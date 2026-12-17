@@ -33,18 +33,21 @@ def validate(cases):
     return arity, list(unique.values())
 
 
-def find(lib, cases, *, history=False, budget=100000):
+def find(lib, cases, *, history=False, budget=100000, refs=None):
     arity, tests = validate(cases)
     if budget <= 0:
         raise ValueError('budget must be positive')
     groups = {}
     seen = set()
-    for item in lib.history(''):
+    for item in (() if refs is not None else lib.history('')):
         name = item['name']
         if not history and name in seen:
             continue
         seen.add(name)
         groups.setdefault(item['id'], []).append(f"{name}@{item['version']}")
+    if refs is not None:
+        for ref in refs:
+            groups.setdefault(lib.resolve(ref), []).append(ref)
     matches, errors = [], []
     skipped = calls = 0
     for uid, refs in groups.items():

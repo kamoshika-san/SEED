@@ -1,5 +1,27 @@
-# SEED 0.6.0 ｜既存の関数から新しい関数を合成する
+# SEED ｜個人向け v1.0 リリース候補
 Python 3.12で確認。追加パッケージ不要。展開先で実行する。下記は新規の lab.db を使う。--db を省くと ~/.seed/library.db がプロジェクトを横断する個人用データベースになる。全コマンドはJSONで応答する。
+
+## 仕様を渡して、検証済みの候補を保存する
+
+利用者は下のジョブのように入出力例を指定する。コードの書き換えは不要。
+
+```sh
+python library.py --db job.db add materials.seed bags
+python workflow.py examples/pack-job.json --db job.db --brief
+# 返った plan 値全体を <plan-id> に入れる:
+python workflow.py examples/pack-job.json --db job.db --approve '<plan-id>' --brief
+python library.py --db job.db run pack_count 31 10
+```
+
+最後は4を返す。実運用では例とは別に与えた `checks` が通り、候補・入力例・追加検証例・登録名に結び付いた `plan` を確認してから保存する。
+
+- `seed-job-1` の必須項目は schema、name、examples、checks。任意の use で探索対象を限定できる（`name@version` または完全な内容IDを推奨）。repair を指定すると、その関数に対する1か所の修復を先に試せる。limits で calls（最大5）、search（最大20,000）、edits（最大128）、steps（1回の実行で最大100,000）を指定できる。
+- `candidate` では候補と plan を返すだけ。登録名と内容が同じなら繰り返し登録でき、内容が違えば拒否する。承認時には同じ仕様・候補を再確認する。
+- 同点は `ambiguous`。検索・合成では選んだ内容IDを select に指定して再試行できる。修復の同点は例を増やして解消する。追加チェックは候補選択のためには使わない。
+- 上限に達したら `incomplete`、検証失敗は `rejected`、探索範囲に解がなければ `need_implementation`。どれも自動登録しない。新規コードをモデルに自動生成させたり、外部サービスにデータを送ったりしない。
+- `--brief` を省くと各段階の詳細も返す。例の一致は未知の入力での正しさを保証しない。時間・メモリの隔離は提供しないので、ローカルで信頼した小さな入力だけを扱う。
+
+[レーザー加工見積もりの実例](examples/quote/README.md) · [開発計画と残る検証](ROADMAP.md)
 
 ## 入出力例から税込材料費の関数を作る
 
@@ -118,7 +140,7 @@ SQLiteに命令本体と名前別の版履歴を分離して保存。seed-cfg-1 
 
 ## 回帰テスト
     python test.py
-    python -m unittest test_library test_find test_learn test_repair test_synth
+    python -m unittest discover
 
 後者は一時DBを作り、独立プロセスで再利用、版固定、循環呼び出し、重複、移植、不整合の検出などを確認する。
 
@@ -126,4 +148,4 @@ SQLiteに命令本体と名前別の版履歴を分離して保存。seed-cfg-1 
 
 main で開発し、リリース時に vX.Y.Z タグを付ける。v0.1.0 と v0.2.0 は配布済みZIPの内容から履歴を復元した。個人用DBは管理対象外。試作時の比較実験は [research/01](research/01/README.md) に収録した。実験に限り tiktoken が必要。
 
-次の v0.7 ではAI向けの開発インターフェースを扱う。
+[比較検証02](research/02/README.md) では短い実装とJSONの往復を計数した。モデルによる総開発効率の改善は未確認。

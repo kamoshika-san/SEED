@@ -1,0 +1,194 @@
+"""SEED's local, bounded spec-to-candidate protocol; no agent or network needed."""
+import argparse
+import json
+from pathlib import Path
+import re
+import sqlite3
+import sys
+
+from discovery import find, key, validate
+from library import Library, digest, encode
+from repair import repair
+from seed import BUILTINS, run
+from synthesis import synth
+
+SCHEMA = 'seed-job-1'
+ID = re.compile(r'sha256:[0-9a-f]{64}\Z')
+LIMITS = dict(calls=(1, 5, 3), search=(1, 20000, 20000),
+              edits=(1, 128, 128), steps=(1, 100000, 10000))
+MAX_REQUEST = 65536
+
+
+def _read_job(data):
+    keys = {'schema', 'name', 'examples', 'checks', 'use', 'repair', 'limits', 'select'}
+    if not isinstance(data, dict) or set(data) - keys or data.get('schema') != SCHEMA:
+        raise ValueError('expected a seed-job-1 object with known fields')
+    name = data.get('name')
+    if not isinstance(name, str) or not name.isidentifier() or name in BUILTINS:
+        raise ValueError('invalid job name')
+    for tag in ('examples', 'checks'):
+        if not isinstance(data.get(tag), list) or not 1 <= len(data[tag]) <= 32:
+            raise ValueError(tag + ' needs 1 to 32 cases')
+    n, cases = validate(data['examples'])
+    m, checks = validate(data['checks'])
+    if n != m or n > 8 or {key(a) for a, _ in cases} & {key(a) for a, _ in checks}:
+        raise ValueError('checks need different inputs of the same arity (at most eight)')
+    refs = data.get('use')
+    if refs is not None:
+        if (not isinstance(refs, list) or len(refs) > 32
+                or not all(isinstance(ref, str) and 0 < len(ref) <= 128 for ref in refs)
+                or len(set(refs)) != len(refs)):
+            raise ValueError('use needs up to 32 distinct function references')
+    fix = data.get('repair')
+    if fix is not None and (not isinstance(fix, str) or not fix or len(fix) > 128):
+        raise ValueError('repair must be a function reference')
+    select = data.get('select')
+    if select is not None and (not isinstance(select, str) or not ID.fullmatch(select)):
+        raise ValueError('select requires the full candidate id')
+    limits = data.get('limits', {})
+    if not isinstance(limits, dict) or set(limits) - set(LIMITS):
+        raise ValueError('unknown limits')
+    options = dict()
+    for limit, (low, high, default) in LIMITS.items():
+        val = limits.get(limit, default)
+        if type(val) is not int or not low <= val <= high:
+            raise ValueError(f'{limit} must be {low}–{high}')
+        options[limit] = val
+    return name, cases, checks, refs, fix, select, options
+
+
+def develop(lib, data, approval=None):
+    """Evaluate examples, then distinct checks; write only on exact approval."""
+    name, cases, checks, refs, fix, select, limits = _read_job(data)
+    if approval is not None and (not isinstance(approval, str) or not ID.fullmatch(approval)):
+        raise ValueError('approval requires the full plan id')
+    report = dict(ok=True, schema='seed-result-1', name=name, trace=[])
+    candidate = None
+
+    def stop(status, **extra):
+        return dict(report, status=status, **extra)
+
+    def record(stage, status, **details):
+        report['trace'].append(dict(stage=stage, status=status, **details))
+
+    with lib.db:
+        lib.db.execute('BEGIN IMMEDIATE' if approval else 'BEGIN')
+        if refs is None:
+            refs = sorted({item['name'] for item in lib.history('')})
+            if len(refs) > 32:
+                return stop('need_scope', reason='set use to at most 32 references')
+        if fix is not None:
+            captured = []
+            out = repair(lib, fix, data['examples'], limit=limits['edits'],
+                         budget=limits['steps'], capture=captured)
+            record('repair', out['status'], tried=out['tried'], candidates=out['candidates'])
+            if out['status'] == 'passing':
+                candidate = lib.get(fix)
+            elif out['status'] == 'candidate':
+                candidate = captured[0]
+            elif out['status'] in ('ambiguous', 'incomplete'):
+                return stop(out['status'])
+
+        if candidate is None:
+            out = find(lib, data['examples'], refs=refs, budget=limits['steps'])
+            matches = out['matches']
+            hard = [err for err in out['errors']
+                    if err['error'] != 'ZeroDivisionError' or err['case'] is None]
+            record('find', 'incomplete' if hard else 'done',
+                   candidates=matches, errors=out['errors'])
+            if hard:
+                return stop('incomplete')
+            if select is not None and matches:
+                matches = [match for match in matches if match['id'] == select]
+                if not matches:
+                    return stop('selection_invalid')
+            if len(matches) > 1:
+                return stop('ambiguous')
+            if matches:
+                candidate = lib.get(matches[0]['id'])
+
+        if candidate is None:
+            captured = []
+            out = synth(lib, data['examples'], refs=refs, depth=limits['calls'],
+                        limit=limits['search'], budget=limits['steps'],
+                        select=select, capture=captured)
+            record('synth', out['status'], tried=out['tried'], candidates=out['candidates'])
+            if out['status'] == 'no_match':
+                return stop('need_implementation', reason='no match in bounded search')
+            if out['status'] != 'candidate':
+                return stop(out['status'])
+            candidate = captured[0]
+
+        ident = digest(candidate)
+        if select is not None and select != ident:
+            return stop('selection_invalid')
+        for index, (args, expected) in enumerate(checks):
+            out = run(candidate['graph'], 'f0', args, budget=limits['steps'])
+            if not out['ok'] or key(out['value']) != expected:
+                record('check', 'failed', case=index, expected=json.loads(expected), actual=out)
+                limited = not out['ok'] and (out['detail'] in ('step limit', 'depth limit')
+                                               or out['error'] == 'RecursionError')
+                return stop('incomplete' if limited else 'rejected')
+        record('check', 'passed', count=len(checks))
+        plan = digest(dict(protocol=SCHEMA, name=name, candidate=ident,
+                           examples=sorted((key(a), e) for a, e in cases),
+                           checks=sorted((key(a), e) for a, e in checks)))
+        extra = dict(candidate=ident, plan=plan)
+        if approval is None:
+            return stop('candidate', **extra)
+        if approval != plan:
+            return stop('approval_mismatch', **extra)
+        try:
+            existing = lib.resolve(name)
+        except KeyError:
+            existing = None
+        if existing is not None and existing != ident:
+            return stop('name_conflict', **extra)
+        saved = lib.store_version(name, candidate, immutable=True)
+        return stop('registered', saved=saved, **extra)
+
+
+def brief(result):
+    """Suppress audit data without losing the next action."""
+    summary = {k: v for k, v in result.items() if k != 'trace'}
+    trace = result.get('trace', [])
+    if trace:
+        last = trace[-1]
+        summary['stage'] = last['stage']
+        if result['status'] == 'ambiguous':
+            summary['choices'] = last['candidates']
+        elif result['status'] in ('rejected', 'incomplete'):
+            if last['stage'] == 'check':
+                summary['failure'] = last
+            if 'errors' in last:
+                summary['errors'] = last['errors']
+    return summary
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('job', type=Path)
+    parser.add_argument('--db', default='~/.seed/library.db')
+    parser.add_argument('--approve')
+    parser.add_argument('--brief', action='store_true')
+    args = parser.parse_args()
+    try:
+        with args.job.open('rb') as f:
+            raw = f.read(MAX_REQUEST + 1)
+        if len(raw) > MAX_REQUEST:
+            raise ValueError('job exceeds 64 KiB')
+        job = json.loads(raw)
+        _read_job(job)
+        lib = Library(args.db)
+        try:
+            result = develop(lib, job, args.approve)
+        finally:
+            lib.db.close()
+    except (ValueError, TypeError, KeyError, OSError, RecursionError, sqlite3.Error) as exc:
+        result = dict(ok=False, schema='seed-result-1', error=type(exc).__name__, detail=str(exc))
+    print(encode(brief(result) if args.brief else result))
+    return 0 if result['ok'] else 2
+
+
+if __name__ == '__main__':
+    sys.exit(main())
