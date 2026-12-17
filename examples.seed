@@ -1,0 +1,9 @@
+def price(a,b,rate):
+    return ((a+b-1)//b)*rate
+
+def spare(x,y):
+    return ((x+y-1)//y)*y-x
+
+def shipments(quantity,size,limit):
+    count=(quantity+size-1)//size
+    return min(count,limit)

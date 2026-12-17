@@ -68,20 +68,27 @@ class Library:
         if digest(obj)!=uid: raise ValueError('content ID mismatch')
         return obj
     def save(self,name,obj):
+        with self.db:
+            self.db.execute('BEGIN IMMEDIATE')
+            result=self.store_version(name,obj)
+            result.pop('existing')
+            return result
+    def store_version(self,name,obj,immutable=False):
+        if not self.db.in_transaction: raise RuntimeError('transaction required')
         if not name.isidentifier() or name in BUILTINS: raise ValueError('bad name')
         if obj['format']!='seed-cfg-1' or snapshot(obj['graph'],'f0')!=obj:
             raise ValueError('unsupported snapshot')
         uid=digest(obj)
-        with self.db:
-            self.db.execute('BEGIN IMMEDIATE')
-            inserted=self.db.execute('INSERT OR IGNORE INTO objects VALUES(?,?)',(uid,encode(obj))).rowcount
-            if self.get(uid)!=obj: raise ValueError('object mismatch')
-            v,prev=self.db.execute('SELECT v,id FROM versions WHERE name=? ORDER BY v DESC LIMIT 1',
-                                   (name,)).fetchone() or (0,None)
-            if prev!=uid:
-                v+=1
-                self.db.execute('INSERT INTO versions(name,v,id) VALUES(?,?,?)',(name,v,uid))
-        return dict(name=name,version=v,id=uid,reused=not inserted)
+        inserted=self.db.execute('INSERT OR IGNORE INTO objects VALUES(?,?)',(uid,encode(obj))).rowcount
+        if self.get(uid)!=obj: raise ValueError('object mismatch')
+        v,prev=self.db.execute('SELECT v,id FROM versions WHERE name=? ORDER BY v DESC LIMIT 1',
+                               (name,)).fetchone() or (0,None)
+        if immutable and prev is not None and prev!=uid:
+            raise ValueError('generated name conflict')
+        if prev!=uid:
+            v+=1
+            self.db.execute('INSERT INTO versions(name,v,id) VALUES(?,?,?)',(name,v,uid))
+        return dict(name=name,version=v,id=uid,reused=not inserted,existing=prev==uid)
     def compile(self,path,uses):
         ext={}
         for spec in uses:
@@ -115,8 +122,14 @@ def main():
     sources.add_argument('--file',type=Path,help='UTF-8 JSON examples')
     s.add_argument('--history',action='store_true',help='include previous versions')
     s.add_argument('--budget',type=int,default=100000,help='node limit per example per object')
+    s=sub.add_parser('learn',help='extract recurring arithmetic expressions')
+    s.add_argument('--apply',action='store_true',help='register verified candidates')
+    s.add_argument('--minimum',type=int,default=2,help='minimum distinct source objects')
     a=p.parse_args()
     lib=Library(a.db)
+    if a.cmd=='learn':
+        from learning import learn
+        return learn(lib,a.apply,a.minimum)
     if a.cmd=='find':
         from discovery import find
         data=a.file.read_text(encoding='utf8') if a.file else a.cases
