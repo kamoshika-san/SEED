@@ -35,7 +35,7 @@ def variants(obj):
             yield variant, dict(path=path, old=old, new=new)
 
 
-def repair(lib, ref, cases, checks=None, *, limit=128, budget=10000, apply_as=None):
+def repair(lib, ref, cases, checks=None, *, limit=128, budget=10000, apply_as=None, capture=None):
     from library import digest
     if limit < 1 or budget < 1:
         raise ValueError('limit and budget must be positive')
@@ -87,6 +87,8 @@ def repair(lib, ref, cases, checks=None, *, limit=128, budget=10000, apply_as=No
     report['check_failures'] = list(failures(accepted,extra))
     if report['check_failures']:
         return dict(report,status='rejected' if report['complete'] else 'incomplete')
+    if capture is not None:
+        capture.append(accepted)
     if apply_as is None:
         return dict(report,status='candidate')
     with lib.db:

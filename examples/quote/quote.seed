@@ -1,0 +1,13 @@
+def round_up(numerator, denominator):
+    return (numerator+denominator-1)//denominator
+
+def estimate(quantity, units_per_pack, pack_yen, machine_minutes, machine_hour_yen,
+             hand_minutes, hand_hour_yen, overhead_yen, margin_bps, tax_bps):
+    packs = bags(quantity,units_per_pack)
+    materials = cost(packs,pack_yen)
+    machine = round_up(machine_minutes*machine_hour_yen,60)
+    hand = round_up(hand_minutes*hand_hour_yen,60)
+    total_cost = materials+machine+hand+overhead_yen
+    before_tax = round_up(total_cost*10000,10000-margin_bps)
+    tax_yen = before_tax*tax_bps//10000
+    return [packs,materials,machine,hand,total_cost,before_tax,tax_yen,before_tax+tax_yen]

@@ -1,0 +1,12 @@
+{
+  "quantity": 21,
+  "units_per_pack": 10,
+  "pack_yen": 500,
+  "machine_minutes": 45,
+  "machine_hour_yen": 600,
+  "hand_minutes": 20,
+  "hand_hour_yen": 1800,
+  "overhead_yen": 200,
+  "margin_bps": 2500,
+  "tax_bps": 1000
+}
