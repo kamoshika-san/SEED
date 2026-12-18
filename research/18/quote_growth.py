@@ -10,17 +10,24 @@ threshold,bps（数量閾値、材料割引率）、minimum（税抜最低円）
 人件費、償却、数量割引、最低料金を追加。配列は入力、出力、累積本文、
 照合回数。初期説明は一度だけ、以降は現行関数と依頼を毎回送る想定。
 各変更で指定位置に挿入する処理、入力検証とCLIは共通で計測外。
-up の利用段階、型、検索条件は手で設定。catalog は同じメタデータを
+up の利用段階・対象関数・案件名は固定。catalog は同じメタデータを
 出力する対照で検索機構なし。seed は一時DBで登録・検索・固定版実行。
-本文が同じ2条件は構成上同数。自律選択や総API費用は未測定。
+auto は初回の照合で呼出しを記録し、全件合格後に一時DBに登録する。
+非負整数と正整数の切上げ・切捨ての2構文だけを認識し、全観測を
+divmod で再計算。ゼロ・割切れる正数・端数ありを1例ずつ残す。
+後続の加工費と償却では登録した情報で再検索。金額・個数の業務型、
+利用箇所や検索意図まで推定する機能はない。同じ本文は構成上同数。
+ローカル処理の費用、自律選択や総API費用は未測定。
 
 o200k_base 累積       材料   加工   償却   割引   最低料金
 inline                188    296    459    630    794
 python 共通関数        210    330    498    654    803
 catalog / seed        289    409    577    733    882
-後半2変更の各15減は再送する関数が短いため。登録説明とJSONの79増は
-回収できなかった。計算だけの予備実験で研究18本試行の判定には使わない。
+auto                  210    330    498    654    803
+後半2変更の各15減は再送する関数が短いため。auto は登録指示22と
+メタデータ出力57が不要。計算のみの予備実験で研究18の判定には使わない。
 """
+import ast
 import json
 import sys
 from functools import lru_cache
@@ -101,11 +108,79 @@ def checks(stage, quote):
     return count
 
 
+def infer(source, calls, scope):
+    """Recognize only two trusted integer formula shapes. Never run source here."""
+    module = ast.parse(source)
+    if len(module.body) != 1 or not isinstance(module.body[0], ast.FunctionDef):
+        return None
+    fn = module.body[0]
+    if len(fn.args.args) != 2:
+        return None
+    a, b = (arg.arg for arg in fn.args.args)
+    if a == b:
+        return None
+    for expr, rounding in [(f"({a}+{b}-1)//{b}", "切上げ"), (f"{a}//{b}", "切捨て")]:
+        template = ast.parse(f"def {fn.name}({a},{b}): return {expr}")
+        if ast.dump(module) == ast.dump(template):
+            break
+    else:
+        return None
+    examples = {}
+    for x, y, value in calls:
+        if any(type(v) is not int for v in (x, y, value)) or x < 0 or y <= 0:
+            return None
+        q, r = divmod(x, y)
+        expected = q + int(rounding == "切上げ" and r != 0)
+        if expected != value:
+            return None
+        kind = "zero" if x == 0 else "remainder" if r else "exact"
+        examples.setdefault(kind, [[x, y], expected])
+    if len(examples) != 3:
+        return None
+    sig = [["Integer", "Integer"], "Integer"]
+    return fn.name, dict(scope=scope, signature=sig, meaning="非負整数を正整数で割り"+rounding,
+                         examples=list(examples.values()))
+
+
+def capture(ku, source, calls, scope):
+    inferred = infer(source, calls, scope)
+    if inferred is None:
+        return None
+    name, meta = inferred
+    saved = ku.lib.save(name, snapshot(build(source), name), meta["signature"])
+    ku.put(dict(schema="seed-ku-1", name=name, implementation=f"{name}@{saved['version']}",
+                scope=scope, meaning=meta["meaning"], tests=meta["examples"],
+                provenance="quote_growth:synthetic-regression"))
+    return meta
+
+
+def check_capture():
+    ku = Knowledge(":memory:")
+    try:
+        ok = [(0, 5, 0), (10, 5, 2), (11, 5, 3)]
+        for calls in ([], ok[:2], ok+[(11, 5, 2)], ok+[(0, 0, 0)],
+                      ok+[(True, 5, 1)], ok+[(-1, 5, 0)]):
+            assert capture(ku, HELPER, calls, "見積") is None
+        assert capture(ku, HELPER+"+0", ok, "見積") is None
+        assert ku.search(META)["status"] == "none"
+        floor = "def cut(x,y): return x//y"
+        assert capture(ku, floor, ok, "見積") is None
+        assert capture(ku, floor, ok[:2]+[(11, 5, 2)], "見積")
+        assert ku.search(META)["status"] == "none"
+        assert capture(ku, HELPER, ok, "見積")
+        assert ku.search(META)["status"] == "candidate"
+        assert ku.search(dict(META, scope="別案件"))["status"] == "none"
+    finally:
+        ku.close()
+
+
 def trial(arm):
     from change_pilot import enc
     def tokens(text):
         return len(enc.encode(text))
     parts, ns, log = {}, {}, {}
+    calls = []
+    query = META if arm == "seed" else None
     ku = Knowledge(":memory:")
     try:
         setup = "Python。今回の依頼に必要な挿入コードのみ返す。oは任意項目。"
@@ -131,19 +206,32 @@ def trial(arm):
                                 provenance="quote_growth"))
                 else:
                     exec(HELPER, ns)
+                    if arm == "auto":
+                        original = ns["up"]
+
+                        def record(x, y):
+                            result = original(x, y)
+                            calls.append((x, y, result))
+                            return result
+                        ns["up"] = record
                     if arm == "catalog":
                         assert all(ns["up"](*a) == y for a, y in TESTS)
             if arm != "inline" and shared:
-                if arm == "seed":
-                    match = ku.search(META, level=2)
+                if query is not None:
+                    match = ku.search(query, level=2)
                     assert match["status"] == "candidate"
                     ref = match["items"][0]["ref"]
                     ns["up"] = lru_cache(None)(lambda a,b, pin=ref: ku.invoke(pin, [a,b])["value"])
                 if i:
-                    prompt += "\n可用 up(a,b) 非負整数を正整数で割り切上げ"
+                    meaning = match["items"][0]["meaning"] if query else META["meaning"]
+                    prompt += "\n可用 up(a,b) "+meaning
             parts[key] = delta
             exec(render(parts), ns)
             n = checks(i, ns["quote"])
+            if arm == "auto" and i == 0:
+                query = capture(ku, HELPER, calls, "見積")
+                assert query is not None
+                del ns["up"]  # subsequent stages must use the stored version
             inp, out = tokens(prompt), tokens(response)
             total += inp+out
             log[key] = [inp, out, total, n]
@@ -153,6 +241,8 @@ def trial(arm):
 
 
 def benchmark():
+    if not __debug__:
+        raise RuntimeError("benchmark requires assertions")
     sample = json.loads((ROOT/"examples/quote/sample.json").read_text())
     assert calculate(sample) == 4033
     import random
@@ -170,7 +260,9 @@ def benchmark():
         except ValueError:
             continue
         raise AssertionError(bad)
-    rows = {arm: trial(arm) for arm in ("inline", "python", "catalog", "seed")}
+    check_capture()
+    rows = {arm: trial(arm) for arm in ("inline", "python", "catalog", "seed", "auto")}
+    assert rows["auto"] == rows["python"]
     assert rows["catalog"] == rows["seed"]
     print(json.dumps(rows, ensure_ascii=False))
 
