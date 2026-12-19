@@ -1,0 +1,18 @@
+{
+  "differential_inputs": 128,
+  "host_checks": {
+    "python_direct": 17,
+    "python_filtered": 17,
+    "seed": 17
+  },
+  "human_interventions": null,
+  "provider_usage": null,
+  "rejected_queries": 3,
+  "selected_ref": "sales_split@1",
+  "shared_implementation": true,
+  "weak_first_match": {
+    "orders": 60,
+    "wrong_id": 49,
+    "wrong_money": 41
+  }
+}
