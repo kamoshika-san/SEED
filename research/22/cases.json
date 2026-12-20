@@ -1,0 +1,270 @@
+{
+  "rows": [
+    [
+      "retail@3",
+      "retail",
+      "blocked"
+    ],
+    [
+      "wholesale@1",
+      "wholesale",
+      "current"
+    ],
+    [
+      "retail@1",
+      "retail",
+      "legacy"
+    ],
+    [
+      "retail@2",
+      "retail",
+      "current"
+    ]
+  ],
+  "pick": [
+    [
+      "retail",
+      null,
+      "selected",
+      "retail@2"
+    ],
+    [
+      "retail",
+      "retail@1",
+      "selected",
+      "retail@1"
+    ],
+    [
+      "retail",
+      "retail@2",
+      "selected",
+      "retail@2"
+    ],
+    [
+      "retail",
+      "retail@3",
+      "none",
+      null
+    ],
+    [
+      "retail",
+      "wholesale@1",
+      "none",
+      null
+    ],
+    [
+      "wholesale",
+      null,
+      "selected",
+      "wholesale@1"
+    ],
+    [
+      "export",
+      null,
+      "none",
+      null
+    ],
+    [
+      "retail",
+      "retail@404",
+      "none",
+      null
+    ]
+  ],
+  "issue": [
+    [
+      {
+        "kind": "new",
+        "scope": "retail"
+      },
+      "ready",
+      "retail@2"
+    ],
+    [
+      {
+        "kind": "replay",
+        "scope": "retail",
+        "rule_id": "retail@1"
+      },
+      "ready",
+      "retail@1"
+    ],
+    [
+      {
+        "kind": "replay",
+        "scope": "retail",
+        "rule_id": "retail@3"
+      },
+      "none",
+      null
+    ],
+    [
+      {
+        "kind": "replay",
+        "scope": "retail",
+        "rule_id": "wholesale@1"
+      },
+      "none",
+      null
+    ],
+    [
+      {
+        "kind": "replay",
+        "scope": "retail"
+      },
+      "ask_pin",
+      null
+    ],
+    [
+      {
+        "kind": "replay",
+        "scope": "retail",
+        "rule_id": 1
+      },
+      "ask_pin",
+      null
+    ],
+    [
+      {
+        "kind": "replay"
+      },
+      "ask_scope",
+      null
+    ],
+    [
+      {
+        "kind": "invalid"
+      },
+      "invalid",
+      null
+    ],
+    [
+      {
+        "kind": "new",
+        "scope": "retail",
+        "rule_id": "retail@1"
+      },
+      "invalid",
+      null
+    ],
+    [
+      {
+        "kind": "new",
+        "scope": "retail",
+        "rule_id": ""
+      },
+      "invalid",
+      null
+    ],
+    [
+      {
+        "kind": "new",
+        "scope": "wholesale",
+        "rule_id": null
+      },
+      "ready",
+      "wholesale@1"
+    ],
+    [
+      {
+        "kind": "new",
+        "scope": "export"
+      },
+      "none",
+      null
+    ],
+    [
+      {
+        "kind": "new",
+        "scope": ""
+      },
+      "ask_scope",
+      null
+    ],
+    [
+      {
+        "kind": "new",
+        "scope": 1
+      },
+      "ask_scope",
+      null
+    ]
+  ],
+  "extra": [
+    {
+      "add": [
+        [
+          "retail@4",
+          "retail",
+          "current"
+        ]
+      ],
+      "pick": [
+        "retail",
+        null,
+        "ambiguous",
+        null
+      ],
+      "issue": [
+        {
+          "kind": "new",
+          "scope": "retail"
+        },
+        "ambiguous",
+        null
+      ]
+    },
+    {
+      "add": [
+        [
+          "retail@1",
+          "retail",
+          "legacy"
+        ]
+      ],
+      "pick": [
+        "retail",
+        "retail@1",
+        "ambiguous",
+        null
+      ],
+      "issue": [
+        {
+          "kind": "replay",
+          "scope": "retail",
+          "rule_id": "retail@1"
+        },
+        "ambiguous",
+        null
+      ]
+    },
+    {
+      "only": [
+        [
+          "retail@1",
+          "retail",
+          "legacy"
+        ],
+        [
+          "retail@3",
+          "retail",
+          "blocked"
+        ]
+      ],
+      "pick": [
+        "retail",
+        null,
+        "none",
+        null
+      ],
+      "issue": [
+        {
+          "kind": "new",
+          "scope": "retail"
+        },
+        "none",
+        null
+      ]
+    }
+  ]
+}
