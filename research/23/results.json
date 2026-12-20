@@ -1,0 +1,49 @@
+{
+  "arms": {
+    "cold": {
+      "body_total": 852,
+      "cases_ok": 28,
+      "cases_total": 28,
+      "clarification_replies": 2,
+      "initial_solutions": 0,
+      "input_body": 396,
+      "output_body": 456,
+      "sessions": 2
+    },
+    "lib": {
+      "body_total": 808,
+      "cases_ok": 28,
+      "cases_total": 28,
+      "clarification_replies": 0,
+      "initial_solutions": 2,
+      "input_body": 424,
+      "output_body": 384,
+      "sessions": 2
+    },
+    "seed": {
+      "body_total": 824,
+      "cases_ok": 28,
+      "cases_total": 28,
+      "clarification_replies": 0,
+      "initial_solutions": 2,
+      "input_body": 424,
+      "output_body": 400,
+      "sessions": 2
+    }
+  },
+  "human_intervention_time": null,
+  "note_creation_cost": null,
+  "previous": {
+    "legacy_unchanged": true,
+    "new_on_migration": [
+      "a",
+      "7"
+    ],
+    "old_on_migration": [
+      "a",
+      "0007"
+    ],
+    "previous_development_body_tokens": 353
+  },
+  "provider_usage": null
+}
