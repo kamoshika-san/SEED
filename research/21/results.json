@@ -1,0 +1,60 @@
+{
+  "arms": {
+    "cold": {
+      "body_total": 2291,
+      "duplicate_calls": 0,
+      "line_pass": 34,
+      "line_total": 34,
+      "questions": 0,
+      "receive_pass": 30,
+      "receive_total": 30,
+      "regression_pass": 34,
+      "regression_total": 34,
+      "split_calls": 0,
+      "stage1_input": 500,
+      "stage1_output": 512,
+      "stage2_input": 572,
+      "stage2_output": 707,
+      "stages": 4,
+      "stages_passed": 4
+    },
+    "lib": {
+      "body_total": 2483,
+      "duplicate_calls": 16,
+      "line_pass": 34,
+      "line_total": 34,
+      "questions": 0,
+      "receive_pass": 30,
+      "receive_total": 30,
+      "regression_pass": 34,
+      "regression_total": 34,
+      "split_calls": 32,
+      "stage1_input": 602,
+      "stage1_output": 489,
+      "stage2_input": 670,
+      "stage2_output": 722,
+      "stages": 4,
+      "stages_passed": 4
+    },
+    "seed": {
+      "body_total": 2482,
+      "duplicate_calls": 16,
+      "line_pass": 34,
+      "line_total": 34,
+      "questions": 0,
+      "receive_pass": 30,
+      "receive_total": 30,
+      "regression_pass": 34,
+      "regression_total": 34,
+      "split_calls": 32,
+      "stage1_input": 602,
+      "stage1_output": 500,
+      "stage2_input": 670,
+      "stage2_output": 710,
+      "stages": 4,
+      "stages_passed": 4
+    }
+  },
+  "human_interventions": null,
+  "provider_usage": null
+}
